@@ -1,0 +1,7 @@
+{"type":"flow","title":"Fila com limite de concorrência: vários trabalhadores consomem a mesma lista.","cw":210,"ch":90,"nodes":[
+{"id":"l","label":"Lista de arquivos pendentes","col":0,"row":1,"kind":"store"},
+{"id":"w1","label":"Trabalhador 1","col":1,"row":0},
+{"id":"w2","label":"Trabalhador 2","col":1,"row":1},
+{"id":"w3","label":"Trabalhador N","col":1,"row":2},
+{"id":"r","label":"Resultado e eventos de progresso","col":2,"row":1,"kind":"start"}
+],"edges":[["l","w1"],["l","w2"],["l","w3"],["w1","r"],["w2","r"],["w3","r"]]}

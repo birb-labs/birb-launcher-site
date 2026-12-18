@@ -1,0 +1,55 @@
+<!--title: Organização do projeto | Workspace Cargo, divisão em crates, direção das dependências e estrutura de pastas.-->
+<p class="lead">A decisão estrutural mais importante é separar o que é lógica do que é janela. Em Rust, a ferramenta natural para isso é o workspace do Cargo, que agrupa várias crates em um único repositório compartilhando versão e cache de compilação.</p>
+
+<h2>Workspace e crates</h2>
+<p>Recomenda-se um workspace com poucas crates, cada uma com uma responsabilidade clara. Começar com muitas crates pequenas gera atrito sem benefício; começar com uma só deixa a fronteira entre interface e lógica depender apenas de disciplina. O meio-termo recomendado são três crates.</p>
+<table>
+<tr><th>Crate</th><th>Tipo</th><th>Responsabilidade</th></tr>
+<tr><td>núcleo</td><td>biblioteca</td><td>Regras de negócio: instâncias, autenticação, manifestos, downloads, lançamento. Não depende de nenhuma biblioteca gráfica.</td></tr>
+<tr><td>aplicação</td><td>binário</td><td>Interface gráfica, ponte entre o mundo assíncrono e a tela, idiomas, temas.</td></tr>
+<tr><td>ferramentas</td><td>binário (opcional)</td><td>Utilitários de desenvolvimento e uma futura versão sem janela.</td></tr>
+</table>
+{{diagram:crates}}
+
+<h2>A regra de dependência</h2>
+<p>A seta de dependência sempre aponta da aplicação para o núcleo. O núcleo nunca importa nada da aplicação. Se o núcleo precisar informar progresso, ele define um tipo de evento próprio e a aplicação decide o que fazer com ele. Essa regra é verificável: se a crate do núcleo compilar sozinha, sem nenhuma biblioteca de interface no seu manifesto, a fronteira está respeitada.</p>
+
+<h2>Módulos internos do núcleo</h2>
+<p>Dentro da crate do núcleo, organize por <strong>assunto</strong>, não por tipo técnico. Uma pasta chamada “modelos” ou “utilitários” vira depósito; uma pasta chamada “autenticação” tem dono óbvio.</p>
+{{diagram:modulos}}
+<ul>
+<li><strong>caminhos</strong>: único lugar que sabe onde cada coisa fica no disco.</li>
+<li><strong>configuração</strong>: preferências do usuário, com valores padrão e migração entre versões.</li>
+<li><strong>rede</strong>: cliente HTTP compartilhado, política de tentativas e utilitários de download.</li>
+<li><strong>mojang</strong>: leitura dos manifestos oficiais e resolução de bibliotecas, regras e assets.</li>
+<li><strong>autenticação</strong>: fluxo Microsoft, tokens e contas salvas.</li>
+<li><strong>java</strong>: detecção e instalação de runtimes.</li>
+<li><strong>loaders</strong>: um módulo por loader, atrás de uma interface comum.</li>
+<li><strong>modpacks</strong>: importação e exportação de formatos.</li>
+<li><strong>instâncias</strong>: ciclo de vida de cada instalação isolada.</li>
+<li><strong>lançamento</strong>: montagem do comando e supervisão do processo.</li>
+</ul>
+
+<h2>Estrutura de pastas do repositório</h2>
+<pre class="tree">raiz/
+  Cargo (manifesto do workspace)
+  crates/
+    núcleo/        biblioteca sem interface
+    aplicação/     binário com a janela
+  documentação/    guias em três idiomas
+  scripts/         automação de build e release
+  .github/         fluxos de integração contínua e release
+  licença e READMEs</pre>
+
+<h2>Versões e dependências externas</h2>
+<p>Declare as versões compartilhadas uma única vez no manifesto do workspace e herde nas crates. Isso evita duas versões diferentes da mesma biblioteca. Escolha dependências com critério: prefira poucas, bem mantidas, com licença compatível com a do projeto. Cada dependência nova é código de terceiros executando no computador do usuário, o que pesa especialmente em um programa que lida com credenciais.</p>
+<table>
+<tr><th>Necessidade</th><th>Tipo de biblioteca recomendada</th></tr>
+<tr><td>Executar tarefas assíncronas</td><td>Runtime assíncrono maduro (tokio)</td></tr>
+<tr><td>Requisições HTTPS</td><td>Cliente HTTP com TLS (reqwest)</td></tr>
+<tr><td>Ler e escrever JSON, TOML</td><td>serde com os formatos correspondentes</td></tr>
+<tr><td>Erros</td><td>Um tipo de erro por camada (thiserror) e um contêiner genérico na borda (anyhow)</td></tr>
+<tr><td>Hash e ZIP</td><td>sha1, sha2 e zip</td></tr>
+<tr><td>Janela</td><td>egui com eframe (modo imediato) ou iced (modelo Elm)</td></tr>
+<tr><td>Logs</td><td>tracing</td></tr>
+</table>

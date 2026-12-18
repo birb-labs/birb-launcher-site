@@ -1,0 +1,47 @@
+<!--title: Autenticação Microsoft | Fluxo de login por código de dispositivo, cadeia Xbox até o token do Minecraft, verificação de posse e guarda de tokens.-->
+<p class="lead">É a parte em que mais há regras externas e a que mais exige cuidado. O launcher nunca vê a senha do usuário: o login acontece nas páginas da Microsoft, e o launcher só recebe tokens.</p>
+
+<div class="callout warn"><p><strong>Requisitos da Mojang.</strong> Só se pode usar a API de serviços do Minecraft com um aplicativo registrado e aprovado pela Mojang. Só há um caminho de jogo: conta Microsoft que possui o Minecraft Java Edition. Não existe modo offline, nome de usuário local nem servidor de autenticação alternativo.</p></div>
+
+<h2>Por que o fluxo por código de dispositivo</h2>
+<p>Há duas formas comuns de um aplicativo de desktop entrar com a Microsoft. No fluxo de redirecionamento, o launcher abre um navegador e escuta um endereço local para receber o resultado; funciona bem, mas exige servidor local e tratamento de portas. No <strong>fluxo por código de dispositivo</strong>, o launcher pede um código curto, mostra ao usuário e fica consultando até que ele conclua o login em outro navegador (inclusive no celular). É mais simples de implementar e mais robusto, porque não depende de abrir portas nem de um navegador embutido.</p>
+
+<h2>A cadeia completa</h2>
+<p>Do login até o token que o jogo usa são cinco trocas encadeadas. Cada uma devolve um token que é a entrada da seguinte.</p>
+{{diagram:cadeia-auth}}
+<table>
+<tr><th>Etapa</th><th>Serviço</th><th>Resultado</th></tr>
+<tr><td>1</td><td>Plataforma de identidade da Microsoft</td><td>Código de usuário e, depois do login, token de acesso e de renovação</td></tr>
+<tr><td>2</td><td>Xbox Live (autenticação de usuário)</td><td>Token do usuário Xbox e identificador de usuário</td></tr>
+<tr><td>3</td><td>XSTS (autorização)</td><td>Token de segurança para o serviço do Minecraft</td></tr>
+<tr><td>4</td><td>Serviços do Minecraft (login com Xbox)</td><td>Token de acesso do Minecraft, com validade curta</td></tr>
+<tr><td>5</td><td>Serviços do Minecraft (posse e perfil)</td><td>Confirmação de que possui o Java Edition, e o nome e UUID do jogador</td></tr>
+</table>
+
+<h2>Verificação de posse</h2>
+<p>A quinta etapa é o que garante que só quem comprou o jogo consegue jogar. O launcher consulta os direitos (entitlements) da conta e o perfil. Se a conta não possui o Java Edition, ou não tem perfil de jogador, o login é recusado e <strong>nenhuma conta é salva</strong>. O resultado dessa verificação também deve ser conferido sempre que o token do Minecraft for renovado, e não apenas no primeiro login.</p>
+{{diagram:posse}}
+
+<h2>Respostas de erro que merecem mensagem própria</h2>
+<ul>
+<li>Conta sem Xbox: a Microsoft pede para criar um perfil Xbox antes.</li>
+<li>Conta de menor de idade sem família configurada, ou em região em que o Xbox Live não está disponível: o XSTS devolve códigos de erro específicos que o launcher deve traduzir para orientação clara.</li>
+<li>Conta sem o jogo: explique como adquirir, com link para o site oficial.</li>
+<li>Usuário demorou e o código expirou, ou recusou: reinicie o fluxo sem travar a interface.</li>
+</ul>
+
+<h2>Tokens, renovação e armazenamento</h2>
+<p>O token do Minecraft dura pouco (cerca de um dia), enquanto o token de renovação da Microsoft dura meses. O launcher guarda a data de expiração e, antes de iniciar o jogo, renova silenciosamente se faltar pouco. Se a renovação falhar, pede novo login.</p>
+<p>Guardar tokens é guardar credenciais. As opções, da melhor para a mais simples:</p>
+<ol>
+<li><strong>Cofre de segredos do sistema</strong> (Secret Service/libsecret no Linux, Gerenciador de Credenciais no Windows). É o recomendado.</li>
+<li>Arquivo com permissão restrita ao usuário (leitura e escrita só do dono), em pasta fora de qualquer pasta sincronizada.</li>
+</ol>
+<p>Em qualquer caso: nunca escreva tokens nos logs, nem em mensagens de erro, nem em relatórios; ao exibir a conta, mostre só o nome e a imagem de jogador; ofereça uma ação clara de “sair”, que apague tudo; e, ao compartilhar pastas de instância, garanta que nada de credencial esteja dentro delas.</p>
+
+<h2>Identidade do aplicativo</h2>
+<p>O launcher usa <strong>um único identificador de aplicativo</strong>, o do próprio projeto, registrado no portal da Microsoft e aprovado pela Mojang. Não deve existir campo para o usuário trocar esse identificador, nem uso de identificadores de outros programas. Na configuração do registro, habilite o fluxo de cliente público, escolha contas pessoais da Microsoft como público e peça apenas a permissão necessária para o Xbox Live, mais renovação.</p>
+{{diagram:uma-identidade}}
+
+<h2>Passagem para o jogo</h2>
+<p>Ao lançar, o jogo recebe quatro informações da conta: nome, UUID, token de acesso e tipo de usuário. Apenas o necessário vai para a linha de comando, e a linha de comando completa nunca é registrada em log sem antes ocultar o token.</p>

@@ -1,0 +1,12 @@
+{"type":"sequence","title":"Sequência entre as partes durante o login. Linhas tracejadas são respostas.","gap":170,"actors":["Usuário","Launcher","Microsoft","Xbox / XSTS","Minecraft"],"messages":[
+["Launcher","Microsoft","Pede código de dispositivo"],
+["Microsoft","Launcher","Código e endereço","dash"],
+["Launcher","Usuário","Mostra o código"],
+["Usuário","Microsoft","Entra no navegador e confirma"],
+["Launcher","Microsoft","Consulta até concluir"],
+["Microsoft","Launcher","Token de acesso e renovação","dash"],
+["Launcher","Xbox / XSTS","Troca por tokens Xbox e XSTS"],
+["Launcher","Minecraft","Login com XSTS"],
+["Minecraft","Launcher","Token do Minecraft","dash"],
+["Launcher","Minecraft","Direitos e perfil"]
+]}

@@ -1,0 +1,3 @@
+Barlow and Barlow Condensed are licensed under the SIL Open Font License, Version 1.1.
+Copyright (c) The Barlow Project Authors (https://github.com/jpt/barlow)
+License text: https://openfontlicense.org

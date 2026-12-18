@@ -1,0 +1,7 @@
+{"type":"flow","title":"Pontos em que dados não confiáveis entram no launcher, e onde cada um é verificado.","cw":215,"ch":95,"nodes":[
+{"id":"r","label":"Rede e servidores externos","col":0,"row":0,"kind":"start"},
+{"id":"p","label":"Arquivos de modpack","col":0,"row":1,"kind":"start"},
+{"id":"v","label":"Verificação: hash, tamanho, origem","col":1,"row":0.5},
+{"id":"z","label":"Extração segura de caminhos","col":2,"row":0.5},
+{"id":"d","label":"Disco do usuário","col":3,"row":0.5,"kind":"store"}
+],"edges":[["r","v"],["p","v"],["v","z"],["z","d"]]}

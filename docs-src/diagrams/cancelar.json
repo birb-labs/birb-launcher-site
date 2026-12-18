@@ -1,0 +1,6 @@
+{"type":"sequence","title":"Cancelamento cooperativo de uma instalação.","gap":230,"actors":["Interface","Sinal de cancelamento","Trabalhadores"],"messages":[
+["Interface","Sinal de cancelamento","Usuário clica em cancelar"],
+["Sinal de cancelamento","Trabalhadores","Notifica todos"],
+["Trabalhadores","Trabalhadores","Param e apagam temporários"],
+["Trabalhadores","Interface","Informam cancelamento concluído","dash"]
+]}

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modelo de dados | Documentação Birb Launcher</title>
+<meta name="description" content="Instâncias, contas, configurações, onde cada coisa fica no disco e como evoluir os formatos.">
+<meta name="theme-color" content="#0b0410">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top"><div class="bar"><a class="brand" href="/"><img src="/logo.svg" alt="" width="46" height="46"><span>Birb Launcher</span></a><div class="tools"><a class="dl-top" href="/docs/pt-BR/">Documentação</a><button id="theme" class="sq" type="button" aria-label="Theme"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></div></div></header>
+<div class="docs">
+<aside class="docs-nav"><strong>Documentação</strong><nav><a href="/docs/pt-BR/visao-geral.html">Visão geral</a><a href="/docs/pt-BR/organizacao-do-projeto.html">Organização do projeto</a><a href="/docs/pt-BR/modelo-de-dados.html" aria-current="page">Modelo de dados</a><a href="/docs/pt-BR/rede-e-downloads.html">Rede e downloads</a><a href="/docs/pt-BR/manifestos-mojang.html">Manifestos da Mojang</a><a href="/docs/pt-BR/java.html">Java e runtimes</a><a href="/docs/pt-BR/autenticacao.html">Autenticação Microsoft</a><a href="/docs/pt-BR/loaders-e-modpacks.html">Loaders e modpacks</a><a href="/docs/pt-BR/lancamento.html">Lançamento do jogo</a><a href="/docs/pt-BR/interface.html">Interface gráfica</a><a href="/docs/pt-BR/concorrencia.html">Concorrência e assíncrono</a><a href="/docs/pt-BR/atualizacao-e-distribuicao.html">Atualização e distribuição</a><a href="/docs/pt-BR/seguranca-e-conformidade.html">Segurança e conformidade</a><a href="/docs/pt-BR/testes-e-qualidade.html">Testes e qualidade</a><a href="/docs/pt-BR/roteiro.html">Roteiro de construção</a><a href="/docs/pt-BR/glossario.html">Glossário</a></nav></aside>
+<article class="doc">
+<h1>Modelo de dados</h1>
+<p class="lead">Um launcher não tem banco de dados: ele tem pastas e arquivos. Desenhar bem essa organização é o que torna o resto simples, porque o disco passa a ser a fonte da verdade.</p>
+
+<h2>Raiz de dados</h2>
+<p>Todo dado do launcher vive sob uma única pasta raiz, escolhida conforme a convenção de cada sistema: no Linux, o diretório de dados do usuário (XDG); no Windows, a pasta de dados de aplicativo do perfil. Um módulo de caminhos é o único que conhece essa raiz e entrega ao resto do programa caminhos já resolvidos. Assim, mudar a localização, ou oferecer um modo portátil, mexe em um único ponto.</p>
+<p>Separe sempre três categorias, porque elas têm ciclos de vida diferentes:</p>
+<table>
+<tr><th>Categoria</th><th>Exemplo</th><th>Pode ser apagada?</th></tr>
+<tr><td>Configuração</td><td>Preferências, contas, lista de instâncias</td><td>Não. É do usuário.</td></tr>
+<tr><td>Dados compartilhados</td><td>Bibliotecas, assets, runtimes Java</td><td>Sim, o launcher baixa de novo.</td></tr>
+<tr><td>Dados de instância</td><td>Mundos, mods, capturas de tela</td><td>Não. É do usuário.</td></tr>
+</table>
+<pre class="tree">raiz/
+  config/            preferências e contas
+  shared/
+    libraries/       bibliotecas Java, organizadas como num repositório Maven
+    assets/          índices e objetos endereçados por hash
+    versions/        JSON e jar de cada versão do jogo
+    runtimes/        Java baixados
+  instances/
+    nome-da-instância/
+      instância (metadados)
+      game/          o diretório do jogo: mods, saves, options
+  cache/             respostas de rede e arquivos temporários
+  logs/</pre>
+
+<h2>Entidades principais</h2>
+<figure class="diagram"><svg viewBox="0 0 480 340" role="img" aria-label="Relações entre as entidades persistidas. Instâncias referenciam dados compartilhados em vez de copiá-los."><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dg-arrow"/></marker></defs><path class="dg-line" d="M125.0 88.0L125.0 142.0" marker-end="url(#ar)"/><text class="dg-t dg-small" text-anchor="start"><tspan x="135.0" y="119.0">define padrões</tspan></text><path class="dg-line dg-dash" d="M215.0 170.0L265.0 170.0" marker-end="url(#ar)"/><text class="dg-t dg-small" text-anchor="middle"><tspan x="240.0" y="164.0">veio de</tspan></text><path class="dg-line" d="M125.0 198.0L125.0 252.0" marker-end="url(#ar)"/><text class="dg-t dg-small" text-anchor="start"><tspan x="135.0" y="229.0">usa</tspan></text><path class="dg-line" d="M215.0 280.0L265.0 280.0" marker-end="url(#ar)"/><text class="dg-t dg-small" text-anchor="middle"><tspan x="240.0" y="274.0">aponta para</tspan></text><path class="dg-line dg-dash" d="M265.0 60.0L125.0 60.0L125.0 142.0" marker-end="url(#ar)"/><text class="dg-t dg-small" text-anchor="middle"><tspan x="195.0" y="54.0">usada ao jogar</tspan></text><rect class="dg-box dg-store" x="35.0" y="32.0" width="180" height="56" rx="10"/><text class="dg-t" text-anchor="middle"><tspan x="125.0" y="65.0">Configurações globais</tspan></text><rect class="dg-box dg-store" x="265.0" y="32.0" width="180" height="56" rx="10"/><text class="dg-t" text-anchor="middle"><tspan x="355.0" y="65.0">Contas Microsoft</tspan></text><rect class="dg-box dg-start" x="35.0" y="142.0" width="180" height="56" rx="28.0"/><text class="dg-t" text-anchor="middle"><tspan x="125.0" y="175.0">Instância</tspan></text><rect class="dg-box" x="265.0" y="142.0" width="180" height="56"/><text class="dg-t" text-anchor="middle"><tspan x="355.0" y="165.5">Modpack de origem</tspan><tspan x="355.0" y="184.5">(opcional)</tspan></text><rect class="dg-box" x="35.0" y="252.0" width="180" height="56"/><text class="dg-t" text-anchor="middle"><tspan x="125.0" y="275.5">Versão do jogo e</tspan><tspan x="125.0" y="294.5">loader</tspan></text><rect class="dg-box dg-store" x="265.0" y="252.0" width="180" height="56" rx="10"/><text class="dg-t" text-anchor="middle"><tspan x="355.0" y="275.5">Bibliotecas, assets,</tspan><tspan x="355.0" y="294.5">Java compartilhados</tspan></text></svg><figcaption>Relações entre as entidades persistidas. Instâncias referenciam dados compartilhados em vez de copiá-los.</figcaption></figure>
+<ul>
+<li><strong>Instância</strong>: uma instalação isolada. Guarda nome, versão do Minecraft, loader escolhido e sua versão, memória, argumentos extras, e a referência opcional ao modpack que a originou. Não guarda arquivos compartilhados, só referências a eles.</li>
+<li><strong>Conta</strong>: identificador, nome de jogador, UUID e tokens de acesso e renovação. Só existem contas Microsoft com o jogo adquirido.</li>
+<li><strong>Configurações globais</strong>: idioma, tema, pasta de dados, política de memória padrão, canal de atualização.</li>
+<li><strong>Perfil de Java</strong>: caminho e versão de um runtime conhecido.</li>
+</ul>
+
+<h2>Formato dos arquivos</h2>
+<p>Use JSON para dados que também são lidos por ferramentas externas ou que espelham formatos da Mojang, e TOML ou JSON para configurações que um humano pode querer editar. O essencial não é o formato, e sim três regras:</p>
+<ol>
+<li><strong>Versione.</strong> Todo arquivo persistido carrega um número de versão de esquema. Na leitura, arquivos antigos passam por uma cadeia de migrações até o formato atual.</li>
+<li><strong>Seja tolerante na leitura e rigoroso na escrita.</strong> Campos desconhecidos são ignorados e campos ausentes recebem padrão. Assim, uma versão nova do launcher não quebra ao abrir dados de uma mais antiga, nem o contrário.</li>
+<li><strong>Escreva de forma atômica.</strong> Gravar em arquivo temporário na mesma pasta e depois renomear impede que uma queda de energia deixe um arquivo pela metade.</li>
+</ol>
+<figure class="diagram"><svg viewBox="0 0 860 110" role="img" aria-label="Escrita atômica: o arquivo final nunca fica em estado parcial."><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dg-arrow"/></marker></defs><path class="dg-line" d="M190.0 55.0L250.0 55.0" marker-end="url(#ar)"/><path class="dg-line" d="M400.0 55.0L460.0 55.0" marker-end="url(#ar)"/><path class="dg-line" d="M610.0 55.0L670.0 55.0" marker-end="url(#ar)"/><rect class="dg-box" x="40.0" y="27.0" width="150" height="56"/><text class="dg-t" text-anchor="middle"><tspan x="115.0" y="60.0">Serializar dados</tspan></text><rect class="dg-box" x="250.0" y="27.0" width="150" height="56"/><text class="dg-t" text-anchor="middle"><tspan x="325.0" y="50.5">Gravar em arquivo</tspan><tspan x="325.0" y="69.5">temporário</tspan></text><rect class="dg-box" x="460.0" y="27.0" width="150" height="56"/><text class="dg-t" text-anchor="middle"><tspan x="535.0" y="50.5">Forçar gravação em</tspan><tspan x="535.0" y="69.5">disco</tspan></text><rect class="dg-box dg-start" x="670.0" y="27.0" width="150" height="56" rx="28.0"/><text class="dg-t" text-anchor="middle"><tspan x="745.0" y="50.5">Renomear sobre o</tspan><tspan x="745.0" y="69.5">arquivo final</tspan></text></svg><figcaption>Escrita atômica: o arquivo final nunca fica em estado parcial.</figcaption></figure>
+
+<h2>Identidade e nomes</h2>
+<p>O nome exibido de uma instância é livre, mas o nome da pasta deve ser derivado dele e ser único, sem caracteres problemáticos entre sistemas (barras, dois-pontos, espaços no fim). Prefira guardar um identificador estável dentro dos metadados e tratar a pasta como detalhe; renomear a instância não deve exigir mover nada.</p>
+
+<h2>Erros</h2>
+<p>Defina um tipo de erro por módulo do núcleo, com variantes que descrevem a causa de forma que a interface consiga explicar ao usuário. Na fronteira com a janela, converta o erro técnico em uma mensagem humana e guarde o detalhe completo no log. Erros de rede, de disco, de formato e de autenticação pedem reações diferentes (tentar de novo, liberar espaço, reportar, refazer login), então não os junte em um erro único e vago.</p>
+
+<nav class="pager"><a class="prev" href="/docs/pt-BR/organizacao-do-projeto.html"><small>Anterior</small>Organização do projeto</a><a class="next" href="/docs/pt-BR/rede-e-downloads.html"><small>Próxima</small>Rede e downloads</a></nav>
+<p class="disclaimer">Birb Launcher é um projeto independente. Não é um produto oficial do Minecraft e não é aprovado nem associado à Mojang ou à Microsoft.</p>
+</article>
+</div>
+<script src="/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{"type":"flow","title":"Fluxo de auto-atualização: o usuário confirma e a integridade é verificada antes de trocar.","cw":200,"ch":100,"nodes":[
+{"id":"a","label":"Consultar última release","col":0,"row":0,"kind":"start"},
+{"id":"b","label":"Versão nova disponível?","col":1,"row":0,"kind":"decision"},
+{"id":"c","label":"Usuário confirma?","col":2,"row":0,"kind":"decision"},
+{"id":"d","label":"Baixar e verificar SHA-256","col":3,"row":0},
+{"id":"e","label":"Trocar executável ao encerrar","col":3,"row":1},
+{"id":"f","label":"Seguir com a versão atual","col":1,"row":1,"kind":"start"}
+],"edges":[["a","b"],["b","c","sim"],["b","f","não"],["c","d","sim"],["c","f","não"],["d","e"]]}

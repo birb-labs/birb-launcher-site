@@ -1,0 +1,12 @@
+{"type":"flow","title":"Cada marco depende dos anteriores indicados pelas setas.","cw":175,"ch":95,"bw":135,"nodes":[
+{"id":"m1","label":"Fundação","col":0,"row":0,"kind":"start"},
+{"id":"m2","label":"Rede","col":1,"row":0},
+{"id":"m3","label":"Versões","col":2,"row":0},
+{"id":"m4","label":"Instalação","col":3,"row":0},
+{"id":"m5","label":"Autenticação","col":1,"row":1},
+{"id":"m6","label":"Lançamento","col":3,"row":1},
+{"id":"m7","label":"Interface","col":4,"row":1},
+{"id":"m8","label":"Loaders","col":4,"row":0},
+{"id":"m9","label":"Modpacks","col":4,"row":2},
+{"id":"m10","label":"Distribuição","col":3,"row":2,"kind":"start"}
+],"edges":[["m1","m2"],["m2","m3"],["m3","m4"],["m4","m6"],["m2","m5"],["m5","m6","","dash"],["m6","m7"],["m4","m8"],["m7","m9"],["m9","m10"]]}

@@ -1,0 +1,6 @@
+{"type":"flow","title":"Resolução com herança: o filho se sobrepõe ao pai e o resultado é uma estrutura única.","cw":225,"ch":95,"nodes":[
+{"id":"p","label":"JSON da versão base","col":0,"row":0,"kind":"store"},
+{"id":"c","label":"JSON do loader (herda da base)","col":0,"row":1,"kind":"store"},
+{"id":"m","label":"Mesclar: bibliotecas somam, filho vence","col":1,"row":0.5},
+{"id":"r","label":"Versão resolvida","col":2,"row":0.5,"kind":"start"}
+],"edges":[["p","m"],["c","m"],["m","r"]]}

@@ -1,0 +1,8 @@
+{"type":"flow","title":"A instância fala com a interface comum; cada loader implementa os detalhes.","cw":220,"ch":90,"nodes":[
+{"id":"i","label":"Instância","col":0,"row":1.5,"kind":"start"},
+{"id":"t","label":"Interface comum de loader","col":1,"row":1.5,"kind":"store"},
+{"id":"f","label":"Fabric","col":2,"row":0},
+{"id":"q","label":"Quilt","col":2,"row":1},
+{"id":"n","label":"NeoForge","col":2,"row":2},
+{"id":"o","label":"Forge","col":2,"row":3}
+],"edges":[["i","t"],["t","f"],["t","q"],["t","n"],["t","o"]]}

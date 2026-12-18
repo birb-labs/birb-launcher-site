@@ -1,0 +1,5 @@
+{"type":"layers","title":"Módulos do núcleo agrupados por nível. Módulos só usam os de níveis inferiores.","layers":[
+{"label":"Casos de uso","items":["lançamento","modpacks","instâncias"]},
+{"label":"Domínio","items":["autenticação","loaders","java","mojang"]},
+{"label":"Base","items":["rede","configuração","caminhos","erros"]}
+]}

@@ -1,0 +1,2 @@
+{"type":"bars","title":"Versão principal do Java exigida por faixa de versão do Minecraft (referência para testes).","unit":"","data":[
+["Até 1.16.5",8],["1.17",16],["1.18 a 1.20.4",17],["1.20.5 a 1.21.x",21],["26.1 em diante",25]]}

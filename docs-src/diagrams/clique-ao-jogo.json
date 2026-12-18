@@ -1,0 +1,11 @@
+{"type":"flow","title":"Fluxo completo entre o botão Jogar e o processo do Java em execução.","cw":200,"ch":100,"nodes":[
+{"id":"a","label":"Clique em Jogar","col":0,"row":0,"kind":"start"},
+{"id":"b","label":"Conta válida?","col":1,"row":0,"kind":"decision"},
+{"id":"c","label":"Renovar ou refazer login","col":1,"row":1},
+{"id":"d","label":"Resolver versão e loader","col":2,"row":0},
+{"id":"e","label":"Arquivos no disco e válidos?","col":3,"row":0,"kind":"decision"},
+{"id":"f","label":"Baixar e verificar o que falta","col":3,"row":1},
+{"id":"g","label":"Garantir o Java correto","col":2,"row":1},
+{"id":"h","label":"Montar comando","col":3,"row":2},
+{"id":"i","label":"Iniciar processo e capturar logs","col":2,"row":2,"kind":"start"}
+],"edges":[["a","b"],["b","d","sim"],["b","c","não"],["d","e"],["e","g","sim"],["e","f","não"],["f","g"],["g","h"],["h","i"]]}

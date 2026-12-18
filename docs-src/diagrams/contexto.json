@@ -1,0 +1,8 @@
+{"type":"flow","title":"Um contexto único alimenta a substituição de todos os marcadores.","cw":215,"ch":95,"nodes":[
+{"id":"a","label":"Conta","col":0,"row":0,"kind":"store"},
+{"id":"b","label":"Instância e caminhos","col":0,"row":1,"kind":"store"},
+{"id":"c","label":"Versão resolvida","col":0,"row":2,"kind":"store"},
+{"id":"ctx","label":"Contexto de lançamento","col":1,"row":1,"kind":"start"},
+{"id":"s","label":"Tabela de marcadores","col":2,"row":1},
+{"id":"o","label":"Comando final","col":3,"row":1,"kind":"start"}
+],"edges":[["a","ctx"],["b","ctx"],["c","ctx"],["ctx","s"],["s","o"]]}

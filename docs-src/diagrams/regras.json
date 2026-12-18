@@ -1,0 +1,8 @@
+{"type":"flow","title":"Avaliação de regras de uma biblioteca: a última regra que casa decide.","cw":205,"ch":105,"nodes":[
+{"id":"s","label":"Tem regras?","col":0,"row":0,"kind":"decision"},
+{"id":"all","label":"Incluir","col":0,"row":1,"kind":"start"},
+{"id":"ini","label":"Resultado = negado","col":1,"row":0},
+{"id":"nx","label":"Próxima regra casa com este sistema?","col":2,"row":0,"kind":"decision"},
+{"id":"set","label":"Resultado = ação da regra","col":2,"row":1},
+{"id":"fim","label":"Incluir somente se permitido","col":3,"row":0,"kind":"start"}
+],"edges":[["s","all","não"],["s","ini","sim"],["ini","nx"],["nx","set","sim"],["nx","fim","fim das regras"]]}

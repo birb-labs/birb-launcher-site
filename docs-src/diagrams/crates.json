@@ -1,0 +1,6 @@
+{"type":"flow","title":"Dependências entre as crates. A seta significa “depende de”.","cw":240,"ch":110,"bw":180,"nodes":[
+{"id":"app","label":"aplicação (janela)","col":0,"row":0,"kind":"start"},
+{"id":"cli","label":"ferramentas (opcional)","col":1,"row":0,"kind":"start"},
+{"id":"core","label":"núcleo (biblioteca)","col":0,"row":1,"kind":"store"},
+{"id":"ext","label":"bibliotecas externas","col":1,"row":1}
+],"edges":[["app","core"],["cli","core","","dash"],["core","ext"]]}

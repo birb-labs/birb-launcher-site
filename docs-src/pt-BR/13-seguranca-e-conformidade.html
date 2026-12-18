@@ -1,0 +1,43 @@
+<!--title: Segurança e conformidade | Requisitos da Mojang para launchers, proteção das contas, integridade de arquivos e transparência.-->
+<p class="lead">Um launcher lida com contas de pessoas, executa código baixado e abre arquivos de terceiros. Fazer isso de forma responsável é parte da arquitetura, não um acabamento.</p>
+
+<h2>Requisitos da Mojang para a lista de aplicativos permitidos</h2>
+<p>Para usar a API de serviços do Minecraft, o aplicativo precisa ser registrado e aprovado pela Mojang. Os critérios divulgados por eles orientam o desenho do projeto inteiro. A tabela resume cada um e o que ele implica na arquitetura.</p>
+<table>
+<tr><th>Critério</th><th>O que implica</th></tr>
+<tr><td>Verificar a posse legítima do jogo por autenticação Microsoft antes de liberar o jogo</td><td>Nenhum modo offline, nome de usuário local ou perfil sem conta. A verificação de posse é uma etapa obrigatória do login e é repetida na renovação.</td></tr>
+<tr><td>Usar identidades de aplicativo e serviços de autenticação autorizados</td><td>Um único identificador de aplicativo, do próprio projeto e não editável. Sem serviços de autenticação alternativos, sem injeção de bibliotecas de autenticação de terceiros e sem identificadores emprestados.</td></tr>
+<tr><td>Proteger jogadores e dados de conta</td><td>Login só nas páginas oficiais da Microsoft. Tokens guardados com cuidado e nunca registrados. Sem coleta de senhas, cookies ou códigos.</td></tr>
+<tr><td>Não facilitar atividade abusiva</td><td>Nenhuma função de trapaça, nem recursos que ocultem o uso de modificações em servidores que as proíbam.</td></tr>
+<tr><td>Respeitar a propriedade intelectual do Minecraft</td><td>Nenhuma capa ou item cosmético não autorizado, nem venda ou revenda de capas oficiais.</td></tr>
+<tr><td>Identificar-se como aplicativo independente</td><td>Nome, ícone, site e arquivos para download não podem sugerir vínculo com a Mojang ou a Microsoft. Aviso de independência visível no site, no repositório e dentro do aplicativo. Marca e logotipo revisados conforme as diretrizes de marca.</td></tr>
+<tr><td>Informações públicas corretas e atualizadas</td><td>Site e repositório descrevem com precisão como o launcher autentica e o que faz, com contato correto. Mudanças relevantes devem ser comunicadas.</td></tr>
+</table>
+{{diagram:conformidade}}
+
+<div class="callout"><p>A Mojang não oferece consultoria nem ajuda para corrigir uma negativa. Por isso vale revisar todos os critérios antes de enviar o pedido, e manter a documentação pública alinhada ao comportamento real do programa.</p></div>
+
+<h2>Marca e identidade visual</h2>
+<ul>
+<li>Não use o nome “Minecraft” como parte do nome do programa. Descreva-o como “launcher para Minecraft”.</li>
+<li>Não use pirâmides estilizadas, o rosto do Creeper, o “A” em formato de Creeper, nem qualquer elemento reconhecível do jogo no logotipo ou no ícone.</li>
+<li>Escreva o aviso de não afiliação com clareza, em um lugar que as pessoas realmente vejam.</li>
+</ul>
+
+<h2>Modelo de ameaças simplificado</h2>
+{{diagram:ameacas}}
+<table>
+<tr><th>Ameaça</th><th>Mitigação</th></tr>
+<tr><td>Arquivo baixado adulterado</td><td>Hash obrigatório, HTTPS, escrita só após verificação.</td></tr>
+<tr><td>ZIP com caminhos maliciosos</td><td>Rejeitar destinos que escapem da pasta de extração.</td></tr>
+<tr><td>Vazamento de tokens</td><td>Cofre do sistema ou arquivo restrito; redação em logs e relatórios.</td></tr>
+<tr><td>Modpack que executa algo inesperado</td><td>Aceitar só de origens permitidas; avisar ao importar de fontes desconhecidas.</td></tr>
+<tr><td>Dependência comprometida</td><td>Poucas dependências, versões fixadas no arquivo de bloqueio, auditoria periódica.</td></tr>
+<tr><td>Atualização falsa</td><td>Verificar hash publicado e confirmar com o usuário.</td></tr>
+</table>
+
+<h2>Privacidade</h2>
+<p>O padrão recomendado é não coletar nada. Sem telemetria, sem contas próprias, sem servidor do projeto armazenando dados de jogadores. As únicas conexões de saída são para serviços que o usuário usa por consequência da função: Mojang, Microsoft, loaders, Modrinth, a página de releases. Documente isso em uma página pública.</p>
+
+<h2>Licenças</h2>
+<p>Escolha uma licença aberta e permissiva para o código e verifique a compatibilidade de todas as dependências. Dados e arquivos de terceiros (fontes, ícones) devem ter licença que permita redistribuição, e ela deve ser listada.</p>

@@ -1,0 +1,41 @@
+<!--title: Roteiro de construção | A ordem recomendada para construir o launcher, com marcos verificáveis em cada etapa.-->
+<p class="lead">A pior forma de construir um launcher é começar pela interface. A melhor é seguir a ordem em que os dados fluem: do disco para a rede, da rede para o jogo, e só então para a janela.</p>
+
+<h2>Marcos</h2>
+{{diagram:marcos}}
+<table>
+<tr><th>Marco</th><th>Entrega</th><th>Como saber que terminou</th></tr>
+<tr><td>1. Fundação</td><td>Workspace, caminhos, configuração, erros, logs, integração contínua.</td><td>A crate do núcleo compila e testa sozinha, nos dois sistemas.</td></tr>
+<tr><td>2. Rede</td><td>Cliente HTTP, download verificado, paralelismo, cache.</td><td>Baixa um arquivo grande com hash correto e recusa um adulterado.</td></tr>
+<tr><td>3. Versões</td><td>Leitura do manifesto, resolução de JSON com regras e herança.</td><td>Resolve versões de épocas diferentes e os testes com amostras passam.</td></tr>
+<tr><td>4. Instalação</td><td>Bibliotecas, nativos, cliente, assets e Java.</td><td>Uma versão vanilla instala do zero em pasta vazia.</td></tr>
+<tr><td>5. Autenticação</td><td>Login Microsoft, posse, renovação, armazenamento.</td><td>Login e renovação funcionam com uma conta real que possui o jogo; conta sem o jogo é recusada.</td></tr>
+<tr><td>6. Lançamento</td><td>Montagem do comando e supervisão do processo.</td><td>O jogo abre e os logs chegam ao launcher.</td></tr>
+<tr><td>7. Interface</td><td>Instâncias, contas, progresso, configurações, temas, idiomas.</td><td>Todo o fluxo é possível sem terminal.</td></tr>
+<tr><td>8. Loaders</td><td>Fabric e Quilt, depois NeoForge e Forge.</td><td>Uma instância com cada loader abre.</td></tr>
+<tr><td>9. Modpacks</td><td>mrpack, packwiz, busca no Modrinth.</td><td>Um pack real importa e abre.</td></tr>
+<tr><td>10. Distribuição</td><td>Release automatizada, somas de verificação, auto-atualização.</td><td>Instalar a release e atualizar para a seguinte funciona em máquina limpa.</td></tr>
+</table>
+
+<h2>Dependências entre os marcos</h2>
+{{diagram:dependencias}}
+
+<h2>Esforço relativo</h2>
+<p>A estimativa abaixo é uma referência para planejamento, não uma promessa; varia com a experiência de quem constrói. Note como a interface não é a maior fatia: a maior parte do trabalho está no que o usuário não vê.</p>
+{{diagram:esforco}}
+
+<h2>Como trabalhar cada marco</h2>
+<ol>
+<li>Escreva primeiro o que deve ser verdade ao final (a coluna “como saber que terminou”).</li>
+<li>Construa a menor versão que satisfaça isso, com testes.</li>
+<li>Só então refine. Refatorar com testes verdes é barato; sem testes, é arriscado.</li>
+<li>Faça commits pequenos e com uma intenção única cada. Isso importa também para a página de release.</li>
+</ol>
+
+<h2>Riscos conhecidos</h2>
+<ul>
+<li><strong>Forge:</strong> o mais trabalhoso e o que mais muda entre versões. Deixe para depois e aceite suportar só as versões que testar.</li>
+<li><strong>Versões antigas:</strong> formatos e exigências diferentes. Defina o corte de versões suportadas desde o início.</li>
+<li><strong>Aprovação da Mojang:</strong> independe do código e pode demorar. Planeje o marco 5 já com todos os critérios atendidos.</li>
+<li><strong>Sem assinatura de código no Windows:</strong> alertas de segurança são esperados; informe os usuários.</li>
+</ul>

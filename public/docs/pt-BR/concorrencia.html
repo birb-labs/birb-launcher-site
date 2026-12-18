@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concorrência e assíncrono | Documentação Birb Launcher</title>
+<meta name="description" content="Runtime, tarefas, canais, cancelamento e como evitar bloqueios.">
+<meta name="theme-color" content="#0b0410">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top"><div class="bar"><a class="brand" href="/"><img src="/logo.svg" alt="" width="46" height="46"><span>Birb Launcher</span></a><div class="tools"><a class="dl-top" href="/docs/pt-BR/">Documentação</a><button id="theme" class="sq" type="button" aria-label="Theme"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></div></div></header>
+<div class="docs">
+<aside class="docs-nav"><strong>Documentação</strong><nav><a href="/docs/pt-BR/visao-geral.html">Visão geral</a><a href="/docs/pt-BR/organizacao-do-projeto.html">Organização do projeto</a><a href="/docs/pt-BR/modelo-de-dados.html">Modelo de dados</a><a href="/docs/pt-BR/rede-e-downloads.html">Rede e downloads</a><a href="/docs/pt-BR/manifestos-mojang.html">Manifestos da Mojang</a><a href="/docs/pt-BR/java.html">Java e runtimes</a><a href="/docs/pt-BR/autenticacao.html">Autenticação Microsoft</a><a href="/docs/pt-BR/loaders-e-modpacks.html">Loaders e modpacks</a><a href="/docs/pt-BR/lancamento.html">Lançamento do jogo</a><a href="/docs/pt-BR/interface.html">Interface gráfica</a><a href="/docs/pt-BR/concorrencia.html" aria-current="page">Concorrência e assíncrono</a><a href="/docs/pt-BR/atualizacao-e-distribuicao.html">Atualização e distribuição</a><a href="/docs/pt-BR/seguranca-e-conformidade.html">Segurança e conformidade</a><a href="/docs/pt-BR/testes-e-qualidade.html">Testes e qualidade</a><a href="/docs/pt-BR/roteiro.html">Roteiro de construção</a><a href="/docs/pt-BR/glossario.html">Glossário</a></nav></aside>
+<article class="doc">
+<h1>Concorrência e assíncrono</h1>
+<p class="lead">Um launcher passa quase todo o tempo esperando: rede, disco, o processo do jogo. O modelo assíncrono é ideal para isso, desde que se respeitem algumas regras simples.</p>
+
+<h2>Assíncrono, threads e bloqueio</h2>
+<p>Uma tarefa assíncrona cede o controle quando precisa esperar, deixando que milhares de outras avancem em poucas threads do sistema. O perigo é uma tarefa que <strong>bloqueia</strong> a thread: um cálculo longo, uma leitura síncrona grande ou uma espera comum. Enquanto bloqueia, todas as outras tarefas que dividem aquela thread param.</p>
+<figure class="diagram"><svg viewBox="0 0 860 182" role="img" aria-label="Quanto tempo uma thread fica parada (ilustrativo): tarefas que só esperam cedem o controle, bloqueios não."><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dg-arrow"/></marker></defs><text class="dg-t" text-anchor="end"><tspan x="208" y="32.0">Esperar resposta de rede</tspan></text><rect class="dg-bar k0" x="220" y="14" width="0.0" height="26"/><text class="dg-t dg-small" text-anchor="start"><tspan x="228.0" y="32">0 ms</tspan></text><text class="dg-t" text-anchor="end"><tspan x="208" y="70.0">Hash de 200 MB no mesmo laço</tspan></text><rect class="dg-bar k1" x="220" y="52" width="290.0" height="26"/><text class="dg-t dg-small" text-anchor="start"><tspan x="518.0" y="70">450 ms</tspan></text><text class="dg-t" text-anchor="end"><tspan x="208" y="98.5">Extrair ZIP grande no mesmo</tspan><tspan x="208" y="117.5">laço</tspan></text><rect class="dg-bar k2" x="220" y="90" width="580.0" height="26"/><text class="dg-t dg-small" text-anchor="start"><tspan x="808.0" y="108">900 ms</tspan></text><text class="dg-t" text-anchor="end"><tspan x="208" y="146.0">Hash em pool separado</tspan></text><rect class="dg-bar k3" x="220" y="128" width="0.0" height="26"/><text class="dg-t dg-small" text-anchor="start"><tspan x="228.0" y="146">0 ms</tspan></text></svg><figcaption>Quanto tempo uma thread fica parada (ilustrativo): tarefas que só esperam cedem o controle, bloqueios não.</figcaption></figure>
+<table>
+<tr><th>Tipo de trabalho</th><th>Onde executar</th></tr>
+<tr><td>Rede, esperas, temporizadores</td><td>Tarefas assíncronas normais</td></tr>
+<tr><td>Cálculo de hash de arquivos grandes, extração de ZIP</td><td>Pool de trabalho bloqueante, separado</td></tr>
+<tr><td>Leitura e escrita de arquivos pequenos</td><td>API assíncrona de arquivos ou pool bloqueante</td></tr>
+<tr><td>Desenho da janela</td><td>Thread da interface, sem espera</td></tr>
+</table>
+
+<h2>Um runtime, vários donos</h2>
+<p>Crie o runtime uma vez na inicialização e guarde um identificador dele no estado da aplicação. Qualquer ação da interface usa esse identificador para disparar tarefas. Nunca crie um runtime por operação: é caro e perde o compartilhamento de recursos.</p>
+
+<h2>Canais para comunicar</h2>
+<p>Prefira passar mensagens a compartilhar variáveis. Os padrões úteis são:</p>
+<ul>
+<li><strong>Muitos produtores, um consumidor</strong>: eventos de progresso indo para a interface.</li>
+<li><strong>Um para muitos</strong>: um sinal de cancelamento visto por todos os trabalhadores de uma instalação.</li>
+<li><strong>Resposta única</strong>: um pedido que devolve exatamente um resultado.</li>
+</ul>
+<p>Quando for inevitável compartilhar estado (por exemplo, a lista de contas), proteja-o com uma trava de curta duração e <strong>nunca segure a trava através de uma espera assíncrona</strong>. Copie o que precisa, solte a trava e só depois espere.</p>
+
+<h2>Cancelamento cooperativo</h2>
+<p>Cada operação longa recebe um sinal de cancelamento. As tarefas o verificam entre etapas e, ao vê-lo, limpam seus arquivos temporários e terminam. Cancelar um grupo de downloads significa sinalizar uma vez e aguardar todas as tarefas devolverem controle. Não interrompa tarefas de forma abrupta no meio de uma escrita.</p>
+<figure class="diagram"><svg viewBox="0 0 730 350" role="img" aria-label="Cancelamento cooperativo de uma instalação."><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dg-arrow"/></marker></defs><line class="dg-life" x1="135.0" y1="52" x2="135.0" y2="340"/><rect class="dg-box dg-start" x="65.0" y="8" width="140" height="40" rx="6"/><text class="dg-t" text-anchor="middle"><tspan x="135.0" y="33.0">Interface</tspan></text><line class="dg-life" x1="365.0" y1="52" x2="365.0" y2="340"/><rect class="dg-box dg-start" x="295.0" y="8" width="140" height="40" rx="6"/><text class="dg-t" text-anchor="middle"><tspan x="365.0" y="23.5">Sinal de</tspan><tspan x="365.0" y="42.5">cancelamento</tspan></text><line class="dg-life" x1="595.0" y1="52" x2="595.0" y2="340"/><rect class="dg-box dg-start" x="525.0" y="8" width="140" height="40" rx="6"/><text class="dg-t" text-anchor="middle"><tspan x="595.0" y="33.0">Trabalhadores</tspan></text><line class="dg-line" x1="135.0" y1="114" x2="365.0" y2="114" marker-end="url(#ar)"/><text class="dg-t dg-small" text-anchor="middle"><tspan x="250.0" y="106">Usuário clica em cancelar</tspan></text><line class="dg-line" x1="365.0" y1="168" x2="595.0" y2="168" marker-end="url(#ar)"/><text class="dg-t dg-small" text-anchor="middle"><tspan x="480.0" y="160">Notifica todos</tspan></text><path class="dg-line" d="M595.0 210h40v24h-40" marker-end="url(#ar)"/><text class="dg-t dg-small" text-anchor="start"><tspan x="643.0" y="226">Param e apagam temporários</tspan></text><line class="dg-line dg-dash" x1="595.0" y1="276" x2="135.0" y2="276" marker-end="url(#ar)"/><text class="dg-t dg-small" text-anchor="middle"><tspan x="365.0" y="268">Informam cancelamento concluído</tspan></text></svg><figcaption>Cancelamento cooperativo de uma instalação.</figcaption></figure>
+
+<h2>Erros em tarefas</h2>
+<p>Uma tarefa que falha sem ninguém ver é pior do que um erro visível. Toda tarefa lançada deve terminar enviando um resultado (sucesso ou erro) para quem a pediu. Um pânico dentro de uma tarefa não deve derrubar o programa: capture o fim anormal e converta em um evento de erro para a interface.</p>
+
+<h2>Ordem e estado consistente</h2>
+<p>Duas operações na mesma instância não devem rodar juntas (instalar e jogar, por exemplo). Mantenha um registro de “instâncias ocupadas”: a interface desabilita as ações enquanto houver tarefa ativa e o núcleo recusa pedidos conflitantes, pois proteger só na interface não basta.</p>
+
+<nav class="pager"><a class="prev" href="/docs/pt-BR/interface.html"><small>Anterior</small>Interface gráfica</a><a class="next" href="/docs/pt-BR/atualizacao-e-distribuicao.html"><small>Próxima</small>Atualização e distribuição</a></nav>
+<p class="disclaimer">Birb Launcher é um projeto independente. Não é um produto oficial do Minecraft e não é aprovado nem associado à Mojang ou à Microsoft.</p>
+</article>
+</div>
+<script src="/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!--title: Rede e downloads | Cliente HTTP, verificação de integridade, paralelismo, tentativas e cache.-->
+<p class="lead">Uma instalação típica baixa de centenas a milhares de arquivos. A confiabilidade do launcher depende de tratar cada download como algo que pode falhar, chegar corrompido ou ser interrompido.</p>
+
+<h2>Um cliente, vários usos</h2>
+<p>Crie um único cliente HTTP na inicialização e compartilhe-o com todo o núcleo. Ele mantém um pool de conexões reaproveitáveis, o que reduz muito o tempo de baixar muitos arquivos pequenos do mesmo servidor. Configure uma identificação (User-Agent) honesta com nome e versão do launcher e um contato: o Modrinth e outros serviços exigem isso e bloqueiam clientes anônimos. Defina tempos limites separados para conectar e para o corpo completo da resposta.</p>
+
+<h2>Integridade primeiro</h2>
+<p>As APIs da Mojang publicam, para cada arquivo, o tamanho e um hash (SHA-1 nos manifestos oficiais). A regra de ouro é: <strong>um arquivo só existe no seu destino final se o hash conferir</strong>. Para isso:</p>
+<ol>
+<li>Baixe para um nome temporário na mesma pasta, calculando o hash enquanto os bytes chegam.</li>
+<li>Ao terminar, compare tamanho e hash com o esperado.</li>
+<li>Se conferir, renomeie para o destino. Se não, apague e conte como falha.</li>
+</ol>
+<p>Antes de baixar, verifique o que já está no disco. Se o arquivo existe com o hash certo, pule. Isso torna a instalação <em>idempotente</em>: rodar de novo só baixa o que falta, e é isso que permite retomar após uma interrupção.</p>
+{{diagram:download-arquivo}}
+
+<h2>Paralelismo controlado</h2>
+<p>Baixar tudo em sequência é lento; baixar tudo ao mesmo tempo estoura limites de conexão e de memória. O modelo recomendado é uma fila de trabalhos com um limite de concorrência (algo entre oito e dezesseis conexões simultâneas costuma ser um bom ponto de partida). Cada trabalho é independente, então a falha de um não derruba os outros: ao final, o resultado é a lista dos que falharam.</p>
+{{diagram:fila-downloads}}
+
+<h2>Tentativas e esperas</h2>
+<p>Falhas de rede são normais. Faça novas tentativas apenas para erros que podem se resolver sozinhos: queda de conexão, tempo esgotado, respostas 5xx e 429 (excesso de requisições). Não repita para 404 ou erro de hash persistente. Entre tentativas, aumente a espera de forma exponencial com um pouco de aleatoriedade, para que milhares de usuários não voltem todos no mesmo instante. Respeite o cabeçalho que indica quanto esperar quando o servidor o enviar.</p>
+
+<h2>Progresso e cancelamento</h2>
+<p>O download publica eventos de progresso (bytes e arquivos concluídos, total esperado) por um canal, e a interface os mostra. O total só é conhecido depois de resolver a lista de arquivos, então a interface deve ter uma fase “preparando” antes de ter porcentagem. O cancelamento deve ser cooperativo: ao receber o sinal, as tarefas param, removem seus temporários e devolvem controle.</p>
+
+<h2>Cache de metadados</h2>
+<p>Manifestos de versão mudam pouco. Guarde as respostas em cache com a data e use os mecanismos do próprio HTTP (ETag e If-None-Match) para perguntar ao servidor se algo mudou, recebendo uma resposta vazia quando não mudou. Se o usuário estiver sem internet, o cache permite abrir o launcher e jogar o que já está instalado.</p>
+
+<h2>Segurança no transporte</h2>
+<ul>
+<li>Use apenas HTTPS e valide certificados com o repositório de certificados do sistema.</li>
+<li>Nunca siga redirecionamentos para endereços internos ou para outro protocolo.</li>
+<li>Ao extrair um arquivo ZIP (modpacks, bibliotecas), rejeite caminhos que tentam sair da pasta de destino, como os que contêm “..” ou começam na raiz.</li>
+<li>Limite o tamanho máximo aceito por arquivo para evitar esgotar o disco.</li>
+</ul>

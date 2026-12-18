@@ -1,0 +1,2 @@
+{"type":"bars","title":"Quanto tempo uma thread fica parada (ilustrativo): tarefas que só esperam cedem o controle, bloqueios não.","unit":" ms","data":[
+["Esperar resposta de rede",0],["Hash de 200 MB no mesmo laço",450],["Extrair ZIP grande no mesmo laço",900],["Hash em pool separado",0]]}

@@ -1,0 +1,7 @@
+{"type":"flow","title":"Instalação de um loader: obter o JSON, herdar da base e baixar o que falta.","cw":205,"ch":100,"nodes":[
+{"id":"a","label":"Escolher jogo e versão do loader","col":0,"row":0,"kind":"start"},
+{"id":"b","label":"Obter JSON ou rodar instalador","col":1,"row":0},
+{"id":"c","label":"Salvar como versão que herda da base","col":2,"row":0},
+{"id":"d","label":"Resolver e baixar bibliotecas novas","col":3,"row":0},
+{"id":"e","label":"Registrar na instância","col":3,"row":1,"kind":"start"}
+],"edges":[["a","b"],["b","c"],["c","d"],["d","e"]]}

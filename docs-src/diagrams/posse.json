@@ -1,0 +1,8 @@
+{"type":"flow","title":"Decisão de posse: sem o Java Edition, nada é salvo e o jogo não inicia.","cw":205,"ch":105,"nodes":[
+{"id":"a","label":"Token do Minecraft obtido","col":0,"row":0,"kind":"start"},
+{"id":"b","label":"Possui o Java Edition?","col":1,"row":0,"kind":"decision"},
+{"id":"c","label":"Tem perfil de jogador?","col":2,"row":0,"kind":"decision"},
+{"id":"d","label":"Salvar conta e liberar o jogo","col":3,"row":0,"kind":"start"},
+{"id":"e","label":"Recusar e explicar como adquirir","col":1,"row":1},
+{"id":"f","label":"Recusar e pedir criação de perfil","col":2,"row":1}
+],"edges":[["a","b"],["b","c","sim"],["b","e","não"],["c","d","sim"],["c","f","não"]]}

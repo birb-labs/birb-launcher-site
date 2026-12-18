@@ -1,0 +1,8 @@
+{"type":"sequence","title":"A ponte entre a interface e o runtime assíncrono.","gap":230,"actors":["Interface","Canal","Tarefa no runtime"],"messages":[
+["Interface","Tarefa no runtime","Comando: instalar instância"],
+["Tarefa no runtime","Canal","Progresso 10%"],
+["Tarefa no runtime","Canal","Progresso 60%"],
+["Interface","Canal","Esvazia o canal no início do quadro"],
+["Tarefa no runtime","Canal","Concluído ou erro"],
+["Canal","Interface","Pede novo quadro","dash"]
+]}

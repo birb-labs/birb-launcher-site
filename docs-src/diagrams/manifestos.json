@@ -1,0 +1,8 @@
+{"type":"flow","title":"Da lista de versões até cada arquivo individual.","cw":215,"ch":100,"nodes":[
+{"id":"m","label":"Manifesto de versões","col":0,"row":0,"kind":"store"},
+{"id":"v","label":"JSON da versão escolhida","col":1,"row":0,"kind":"store"},
+{"id":"lib","label":"Bibliotecas (com regras)","col":2,"row":0},
+{"id":"cli","label":"Jar do cliente","col":2,"row":1},
+{"id":"ai","label":"Índice de assets","col":2,"row":2,"kind":"store"},
+{"id":"obj","label":"Objetos por hash","col":3,"row":2}
+],"edges":[["m","v","endereço"],["v","lib"],["v","cli"],["v","ai"],["ai","obj"]]}

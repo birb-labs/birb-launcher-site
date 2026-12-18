@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Birb Launcher | Um launcher de Minecraft em Rust, feito do zero</title>
+<meta name="description" content="Projeto aberto de um launcher independente para Minecraft Java Edition, escrito em Rust. Documentação da arquitetura e do processo.">
+<meta name="theme-color" content="#0b0410">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="bar"><a class="brand" href="/"><img src="logo.svg" alt="" width="46" height="46"><span>Birb Launcher</span></a><div class="tools"><a class="dl-top" href="/docs/pt-BR/">Documentação</a><button id="theme" class="sq" type="button" aria-label="Tema"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></div></div></header>
+
+<main id="main">
+<section class="hero" id="top">
+  <canvas class="hero-art" id="hero-canvas" aria-hidden="true"></canvas>
+  <div class="hero-in">
+    <img class="hero-logo" src="logo.svg" alt="" width="132" height="132">
+    <h1>Um launcher.<br>Escrito do zero.<br><span>Em Rust.</span></h1>
+    <p class="hero-lead">O Birb Launcher está sendo reconstruído desde o início, com código escrito à mão. Enquanto isso, esta página reúne a documentação da arquitetura recomendada para cada parte do projeto.</p>
+    <div class="actions">
+      <a class="btn amber" href="/docs/pt-BR/">Ler a documentação</a>
+      <a class="btn dark" href="https://github.com/birb-labs" rel="noopener">Birb Labs no GitHub</a>
+    </div>
+    <p class="hero-meta">Projeto independente e gratuito. Ainda não há versão para download.</p>
+  </div>
+</section>
+
+<section class="block">
+  <div class="inner">
+    <p class="kicker">Estado atual</p>
+    <h2>Em reconstrução</h2>
+    <p class="lede">Uma versão anterior do projeto foi descontinuada e o repositório foi apagado. O launcher novo será escrito do zero, sem nenhum código dessa versão. Não há downloads disponíveis, e qualquer arquivo com este nome vindo de outra fonte não é nosso.</p>
+    <p class="lede">O que existe hoje é a documentação: dezesseis guias com diagramas, fluxogramas e gráficos sobre como organizar cada parte de um launcher em Rust e como elas se integram.</p>
+    <p class="actions-row"><a class="btn amber" href="/docs/pt-BR/">Abrir a documentação</a> <a class="btn dark" href="https://learn.birblabs.com" rel="noopener">Aprender Rust no Birb Learn</a></p>
+  </div>
+</section>
+
+<section class="block alt">
+  <div class="inner">
+    <p class="kicker">Perguntas</p>
+    <h2>FAQ</h2>
+    <details><summary>É afiliado à Mojang ou à Microsoft?</summary><p>Não. O Birb Launcher é um projeto independente. Não é um produto oficial do Minecraft e não é aprovado nem associado à Mojang ou à Microsoft. Para jogar será preciso ter o Minecraft Java Edition em uma conta Microsoft; o launcher verificará a posse antes de iniciar o jogo e não terá modo offline.</p></details>
+    <details><summary>É gratuito?</summary><p>Sim. Será gratuito e de código aberto, sem anúncios e sem telemetria.</p></details>
+    <details><summary>Como entro em contato?</summary><p>Pelo e-mail <a href="mailto:contato@birblabs.com">contato@birblabs.com</a>.</p></details>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <a class="brand" href="#top"><img src="logo.svg" alt="" width="40" height="40"><span>Birb Launcher</span></a>
+    <div class="foot-links">
+      <a href="/docs/pt-BR/">Documentação</a>
+      <a href="https://github.com/birb-labs" rel="noopener">GitHub</a>
+      <a href="mailto:contato@birblabs.com">contato@birblabs.com</a>
+    </div>
+  </div>
+  <p class="made">Feito pela Birb Labs.</p>
+  <p class="legal">Minecraft é uma marca registrada da Mojang Synergies AB. O Birb Launcher não é um produto oficial do Minecraft e não é aprovado nem associado à Mojang ou à Microsoft.</p>
+</footer>
+<script src="hero.js"></script>
+<script src="docs.js"></script>
+</body>
+</html>

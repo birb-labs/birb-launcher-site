@@ -1,0 +1,38 @@
+<!--title: Interface gráfica | Modo imediato com egui, estado da aplicação, comunicação com tarefas assíncronas, páginas, temas e idiomas.-->
+<p class="lead">A interface é a parte fina do programa. O trabalho dela é mostrar o estado atual e transformar cliques em pedidos ao núcleo, sem nunca bloquear o desenho da janela.</p>
+
+<h2>Modo imediato e modo retido</h2>
+<p>Em interfaces de <strong>modo retido</strong> (como as de Qt ou GTK), a janela é uma árvore de objetos que você cria uma vez e modifica depois. Em interfaces de <strong>modo imediato</strong> (como egui), a cada quadro você descreve a tela inteira a partir do estado atual. O modo imediato combina bem com Rust: não há objetos de interface com ciclo de vida para sincronizar, e o estado é uma estrutura comum, com um dono claro.</p>
+<p>O custo é que o desenho roda muitas vezes por segundo. Por isso a regra absoluta é: <strong>o código de desenhar nunca faz trabalho demorado</strong>. Nada de rede, disco pesado ou espera dentro do desenho.</p>
+{{diagram:quadro}}
+
+<h2>Estado da aplicação</h2>
+<p>Concentre o estado em uma estrutura raiz, dividida em três partes:</p>
+<ul>
+<li><strong>Estado de domínio em cache</strong>: lista de instâncias, contas, configurações. É uma cópia de leitura rápida do que existe no núcleo.</li>
+<li><strong>Estado de tela</strong>: qual página está aberta, texto digitado, seleção, diálogos abertos. Descartável.</li>
+<li><strong>Estado de operações</strong>: tarefas em andamento, com progresso e eventual erro. Cada tarefa tem um identificador para que a interface possa cancelá-la.</li>
+</ul>
+
+<h2>Ponte com o mundo assíncrono</h2>
+<p>O núcleo usa um runtime assíncrono; a interface roda em seu próprio laço. A ponte entre os dois é um par de canais:</p>
+{{diagram:ponte}}
+<ul>
+<li>A interface envia <strong>comandos</strong> (“iniciar instalação da instância X”) ao executar uma ação do usuário. O comando dispara uma tarefa no runtime.</li>
+<li>A tarefa envia <strong>mensagens</strong> de volta (progresso, resultado, erro) por um canal.</li>
+<li>No início de cada quadro, a interface <strong>esvazia o canal</strong> sem esperar, aplica as mensagens ao estado e redesenha. Ao receber uma mensagem a partir de outra thread, peça um novo quadro à janela, senão ela só atualizará quando o usuário mexer o mouse.</li>
+</ul>
+<p>Para operações de “carregar algo e mostrar”, um tipo simples ajuda a manter o desenho limpo: um valor que é ou “ainda não pedido”, ou “carregando”, ou “pronto com dado”, ou “falhou com erro”. A página decide o que mostrar em cada caso, e nunca precisa perguntar se a tarefa terminou.</p>
+
+<h2>Navegação e páginas</h2>
+<p>Cada página é uma unidade com seu próprio estado de tela e uma função de desenho que recebe uma visão do estado da aplicação. Um enum com as páginas e um seletor na barra lateral bastam. Páginas recomendadas: Instâncias, Detalhe da instância, Contas, Descobrir (modpacks e mods), Configurações, Logs. Evite que páginas se chamem entre si: elas pedem navegação ao estado raiz.</p>
+{{diagram:paginas}}
+
+<h2>Temas</h2>
+<p>Defina o tema como um conjunto de valores (cores de fundo, de texto, de destaque, raio de cantos, espaçamentos, escala de fonte) aplicado ao contexto de desenho uma vez por mudança, e não a cada quadro. Ofereça ao menos claro e escuro, siga a preferência do sistema por padrão, e garanta contraste suficiente entre texto e fundo. Para a identidade visual, mantenha uma paleta pequena: uma cor de destaque, neutros, e cores de estado (sucesso, aviso, erro).</p>
+
+<h2>Idiomas</h2>
+<p>Todo texto visível vem de uma tabela de traduções indexada por chave, nunca escrito direto no código de desenho. Comece com português, inglês e espanhol. Um teste automático deve garantir que toda chave tem todas as traduções, pois o esquecimento de uma tradução só aparece em produção. Para quantidades (“1 mod”, “2 mods”) use regras de plural por idioma.</p>
+
+<h2>Acessibilidade</h2>
+<p>Garanta navegação por teclado com foco visível, escala de interface ajustável, texto que não depende só de cor para transmitir estado, e rótulos descritivos nos controles que só têm ícone.</p>

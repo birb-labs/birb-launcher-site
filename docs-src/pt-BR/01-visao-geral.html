@@ -1,0 +1,37 @@
+<!--title: Visão geral | O que um launcher faz, quais são as camadas e como o clique em Jogar vira um processo do Java.-->
+<p class="lead">Um launcher de Minecraft é, no fundo, quatro programas pequenos dentro de um: um gerenciador de arquivos, um cliente de download, um autenticador e um montador de linha de comando. Esta documentação descreve como organizar cada um deles em Rust e, principalmente, como eles conversam entre si.</p>
+
+<div class="callout"><p>Esta documentação não traz trechos de código de propósito. Ela descreve decisões, responsabilidades e fluxos. A implementação é sua: quando você terminar de ler uma página, deve saber <em>o que</em> construir, <em>onde</em> colocar e <em>por que</em> daquela forma.</p></div>
+
+<h2>O problema que o launcher resolve</h2>
+<p>O Minecraft Java Edition não é distribuído como um instalador único. O jogo é um conjunto de peças que o launcher oficial baixa e junta na hora de jogar: um arquivo do cliente, dezenas de bibliotecas, bibliotecas nativas específicas do sistema operacional, milhares de arquivos de som e textura (os assets), uma configuração de logs e uma versão correta do Java. Cada versão do jogo descreve essas peças em um arquivo JSON publicado pela Mojang.</p>
+<p>Um launcher alternativo precisa fazer três coisas que o oficial não faz tão bem: manter <strong>várias instalações isoladas</strong> (instâncias), instalar <strong>loaders de mods</strong> (Fabric, Quilt, Forge, NeoForge) e importar <strong>modpacks</strong> de fontes como o Modrinth. Tudo isso sem nunca ocupar espaço duplicado com a mesma biblioteca.</p>
+
+{{diagram:camadas}}
+
+<h2>As cinco responsabilidades</h2>
+<table>
+<tr><th>Responsabilidade</th><th>Pergunta que responde</th><th>Página</th></tr>
+<tr><td>Dados locais</td><td>Onde ficam as instâncias, contas e configurações?</td><td><a href="modelo-de-dados.html">Modelo de dados</a></td></tr>
+<tr><td>Obtenção</td><td>Como baixo e verifico cada arquivo com segurança?</td><td><a href="rede-e-downloads.html">Rede e downloads</a></td></tr>
+<tr><td>Resolução</td><td>Quais arquivos esta versão do jogo precisa?</td><td><a href="manifestos-mojang.html">Manifestos</a></td></tr>
+<tr><td>Identidade</td><td>Esta pessoa possui o jogo?</td><td><a href="autenticacao.html">Autenticação</a></td></tr>
+<tr><td>Execução</td><td>Qual comando exato inicia o jogo?</td><td><a href="lancamento.html">Lançamento</a></td></tr>
+</table>
+
+<h2>Do clique ao jogo</h2>
+<p>O fluxo abaixo é o caminho feliz completo. Quase todo o resto da documentação é o detalhamento de uma de suas caixas. Repare que o launcher só <em>inicia</em> o jogo no final: a maior parte do trabalho acontece antes, garantindo que tudo esteja no disco e válido.</p>
+{{diagram:clique-ao-jogo}}
+
+<h2>Princípios de arquitetura</h2>
+<ul>
+<li><strong>Núcleo sem interface.</strong> Toda a lógica de negócio vive em uma biblioteca que não sabe que existe uma janela. A interface é apenas uma consumidora. Isso permite testar sem tela e, no futuro, ter uma versão de linha de comando.</li>
+<li><strong>Dependências em uma direção só.</strong> Camadas de cima conhecem as de baixo, nunca o contrário. Quando uma camada baixa precisa avisar algo para cima, ela usa eventos, não referências.</li>
+<li><strong>Tudo que vem da rede é desconfiado.</strong> Todo arquivo é verificado por hash antes de ser considerado válido, e todo JSON externo é lido de forma tolerante a campos desconhecidos.</li>
+<li><strong>Operações longas são cancelável e observáveis.</strong> Download, instalação e lançamento reportam progresso e aceitam cancelamento.</li>
+<li><strong>O disco é a fonte da verdade.</strong> O launcher pode ser fechado a qualquer momento. Ao abrir de novo, ele reconstrói o estado lendo o disco, sem depender de memória.</li>
+<li><strong>Compartilhar o que é igual.</strong> Bibliotecas, assets e runtimes ficam em um repositório comum; instâncias apontam para eles.</li>
+</ul>
+
+<h2>O que fica de fora</h2>
+<p>Para manter o escopo realista, este projeto não inclui: mod loader próprio, servidor de contas alternativo, qualquer modo de jogo sem conta Microsoft com o jogo comprado, cosméticos como capas, ou qualquer funcionalidade que dê vantagem em servidores. Os motivos estão na página de <a href="seguranca-e-conformidade.html">segurança e conformidade</a>.</p>

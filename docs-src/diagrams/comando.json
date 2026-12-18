@@ -1,0 +1,6 @@
+{"type":"layers","title":"A linha de comando é montada em blocos de ordem fixa.","layers":[
+{"label":"1. Executável","items":["Caminho do Java da instância"]},
+{"label":"2. JVM","items":["Memória","Nativos","Logs","Do JSON","Do usuário"]},
+{"label":"3. Classes","items":["Bibliotecas na ordem resolvida","Jar do cliente"]},
+{"label":"4. Jogo","items":["Classe principal","Conta","Pastas","Opções"]}
+]}

@@ -1,0 +1,2 @@
+{"type":"gantt","title":"Sequência sugerida, em semanas de trabalho (referência).","total":20,"tick":2,"unit":" sem","rows":[
+["1. Fundação",0,1],["2. Rede",1,2],["3. Versões",3,2],["4. Instalação",5,2],["5. Autenticação",7,2],["6. Lançamento",9,1],["7. Interface",10,4],["8. Loaders",14,2],["9. Modpacks",16,2],["10. Distribuição",18,2]]}

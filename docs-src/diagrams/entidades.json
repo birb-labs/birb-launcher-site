@@ -1,0 +1,8 @@
+{"type":"flow","title":"Relações entre as entidades persistidas. Instâncias referenciam dados compartilhados em vez de copiá-los.","cw":230,"ch":110,"bw":180,"nodes":[
+{"id":"cfg","label":"Configurações globais","col":0,"row":0,"kind":"store"},
+{"id":"acc","label":"Contas Microsoft","col":1,"row":0,"kind":"store"},
+{"id":"ins","label":"Instância","col":0,"row":1,"kind":"start"},
+{"id":"pack","label":"Modpack de origem (opcional)","col":1,"row":1},
+{"id":"ver","label":"Versão do jogo e loader","col":0,"row":2},
+{"id":"sh","label":"Bibliotecas, assets, Java compartilhados","col":1,"row":2,"kind":"store"}
+],"edges":[["cfg","ins","define padrões"],["ins","pack","veio de","dash"],["ins","ver","usa"],["ver","sh","aponta para"],["acc","ins","usada ao jogar","dash"]]}

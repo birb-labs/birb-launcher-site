@@ -1,0 +1,38 @@
+<!--title: Manifestos da Mojang | Como descobrir quais arquivos uma versão do jogo precisa: versões, bibliotecas, regras de sistema e assets.-->
+<p class="lead">A Mojang publica, de forma aberta, tudo que descreve cada versão do jogo. O trabalho do launcher é ler essas descrições e transformá-las em uma lista concreta de arquivos para o sistema em que está rodando.</p>
+
+<h2>Três níveis de descrição</h2>
+{{diagram:manifestos}}
+<ol>
+<li><strong>Manifesto de versões.</strong> Uma lista com todas as versões existentes (lançamentos, snapshots, versões antigas), cada uma com seu identificador, tipo, data e o endereço do seu JSON. Existe uma variante mais nova do manifesto que já traz o hash de cada JSON, o que permite validar sem baixar duas vezes.</li>
+<li><strong>JSON da versão.</strong> O documento central. Descreve a classe principal, os argumentos do jogo e da JVM, a lista de bibliotecas, o arquivo do cliente (com hash e tamanho), o índice de assets, a configuração de logs e o Java exigido.</li>
+<li><strong>Índice de assets.</strong> Um mapa de nomes lógicos (como “sons/ambiente/cave1”) para hashes. Cada objeto é guardado em uma pasta nomeada pelos dois primeiros caracteres do hash.</li>
+</ol>
+
+<h2>Bibliotecas e regras</h2>
+<p>A lista de bibliotecas do JSON não vale igual para todos. Cada entrada pode trazer <strong>regras</strong> que a permitem ou proíbem conforme o sistema operacional, a arquitetura e, em versões antigas, características como a versão do sistema. A avaliação segue uma lógica simples e fácil de errar:</p>
+<ul>
+<li>Sem regras, a biblioteca vale para todos.</li>
+<li>Com regras, avalie na ordem. O resultado começa como “negado”; cada regra que casa com o ambiente atual define o resultado como o que ela diz (permitir ou negar). A última regra que casa vence.</li>
+<li>Uma regra sem condição casa sempre.</li>
+</ul>
+{{diagram:regras}}
+<p>Cada biblioteca informa um artefato com caminho relativo, hash, tamanho e endereço de download. O caminho segue o padrão de repositório Maven, por isso o armazenamento compartilhado deve espelhar essa estrutura: duas versões do jogo que usam a mesma biblioteca apontam para o mesmo arquivo.</p>
+
+<h2>Bibliotecas nativas</h2>
+<p>Algumas bibliotecas contêm código nativo (janela, som, entrada). O tratamento mudou ao longo do tempo, e um launcher geral precisa suportar os dois formatos:</p>
+<ul>
+<li><strong>Formato antigo:</strong> a biblioteca declara classificadores por sistema; o arquivo nativo é baixado e <em>extraído</em> para uma pasta temporária de nativos antes de iniciar o jogo, respeitando uma lista de exclusões (como metadados).</li>
+<li><strong>Formato moderno:</strong> os nativos são entradas separadas da lista, com regras de sistema, e vão direto para o caminho de classes; o jogo os extrai sozinho.</li>
+</ul>
+
+<h2>Argumentos com variáveis</h2>
+<p>O JSON traz modelos de argumentos para a JVM e para o jogo, com marcadores que o launcher substitui: nome de usuário, identificador da versão, pasta do jogo, pasta de assets, token de acesso, tipo de usuário, caminho de bibliotecas e outros. Argumentos também podem ter regras (por exemplo, argumentos extras só no macOS ou só para a opção de tela cheia). Versões muito antigas usam uma única string de argumentos em vez de uma lista estruturada; suporte o que o seu alvo de versões exigir e documente o corte.</p>
+
+<h2>Herança entre versões</h2>
+<p>Loaders e versões modificadas não repetem tudo: o JSON deles declara que <em>herdam</em> de uma versão base. Ao resolver, carregue o JSON herdado primeiro e sobreponha o filho: bibliotecas se somam (a do filho vence em caso de conflito de mesma coordenada), argumentos se concatenam e campos simples são substituídos.</p>
+{{diagram:heranca}}
+
+<h2>O resultado da resolução</h2>
+<p>Resolver uma versão produz uma estrutura única e pronta para uso, independente do formato de origem: classe principal, lista final de arquivos (com origem, destino, hash), caminho de classes ordenado, argumentos ainda com marcadores, versão do Java exigida e dados de assets. Todo o restante do launcher consome essa estrutura e não precisa saber das peculiaridades dos JSON.</p>
+<div class="callout"><p>Dica de arquitetura: mantenha duas representações. Uma é <em>fiel</em> ao JSON (tolerante, com campos opcionais) e a outra é a <em>resolvida</em> (rigorosa, sem opcionais). A conversão entre elas é o lugar onde ficam as regras e a herança, e é facilmente testável com JSONs reais salvos como amostras.</p></div>

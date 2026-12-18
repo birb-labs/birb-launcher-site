@@ -1,0 +1,6 @@
+{"type":"layers","title":"Os critérios da Mojang e a camada do launcher que cada um protege.","layers":[
+{"label":"Identidade","items":["Posse verificada","Identificador único","Sem serviços alternativos"]},
+{"label":"Jogador","items":["Tokens protegidos","Sem coleta de senhas","Sem telemetria"]},
+{"label":"Conteúdo","items":["Sem trapaças","Sem capas","Marca independente"]},
+{"label":"Transparência","items":["Site correto","Repositório público","Contato válido"]}
+]}

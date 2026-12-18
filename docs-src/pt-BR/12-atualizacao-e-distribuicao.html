@@ -1,0 +1,30 @@
+<!--title: Atualização e distribuição | Compilação para Linux e Windows, releases no GitHub, verificação de integridade e auto-atualização.-->
+<p class="lead">Um launcher bom que ninguém consegue instalar ou atualizar com segurança não serve. Esta página cobre o caminho entre o código e o computador do usuário.</p>
+
+<h2>Plataformas e formatos</h2>
+<table>
+<tr><th>Plataforma</th><th>Formatos recomendados</th><th>Observações</th></tr>
+<tr><td>Linux</td><td>Arquivo compactado com o executável; AppImage; pacote para a distribuição</td><td>Compile contra uma versão mais antiga da biblioteca C do sistema, para rodar em mais distribuições.</td></tr>
+<tr><td>Windows</td><td>Executável portátil em ZIP; instalador</td><td>Sem assinatura de código, o Windows exibe alertas; documente isso com honestidade.</td></tr>
+</table>
+<p>Compile em máquinas limpas, de forma reprodutível, e nunca na máquina de desenvolvimento, para não embutir caminhos ou dependências locais por acidente.</p>
+
+<h2>Integração e release automatizados</h2>
+<p>O repositório deve ter dois fluxos de automação. O de <strong>integração</strong> roda a cada mudança: formatação, análise estática, testes, em Linux e Windows. O de <strong>release</strong> roda quando uma etiqueta de versão é criada: compila para cada plataforma, empacota, calcula as somas de verificação e publica tudo em uma página de release.</p>
+{{diagram:release}}
+<p>Regras úteis: a etiqueta deve ser igual à versão declarada no manifesto, e o fluxo falha se divergirem; as versões seguem o versionamento semântico; e as notas de release são geradas a partir das mensagens de commit, que é um dos motivos de manter um histórico bem organizado.</p>
+
+<h2>Somas de verificação</h2>
+<p>Publique, junto de cada release, um arquivo com o hash SHA-256 de todos os artefatos. O próprio launcher usa esse arquivo para validar uma atualização antes de instalá-la, e o usuário pode usá-lo para conferir um download manual.</p>
+
+<h2>Auto-atualização</h2>
+<p>O launcher consulta periodicamente a última release publicada, compara com a sua versão e informa que há atualização. Duas decisões de projeto:</p>
+<ul>
+<li><strong>Quem decide?</strong> Sempre o usuário. Nunca instale uma atualização sem que a pessoa tenha visto e confirmado.</li>
+<li><strong>Como substituir o executável?</strong> No Linux é possível substituir o arquivo e reiniciar; no Windows um executável em uso não pode ser sobrescrito, então baixa-se o novo ao lado e troca-se no encerramento, por um pequeno auxiliar.</li>
+</ul>
+{{diagram:atualizacao}}
+<p>Trate falhas com cuidado: se qualquer etapa falhar, a versão atual continua intacta e o usuário recebe uma explicação. Garanta também que a versão local mais nova que a publicada (um desenvolvedor testando) não seja tratada como “desatualizada”, e que a comparação use números de versão, não texto.</p>
+
+<h2>Privacidade nas consultas</h2>
+<p>A verificação de atualização é uma requisição a um serviço público. Envie só o necessário: o cabeçalho de identificação do aplicativo. Nada de identificador de máquina, nome de usuário ou lista de instâncias. Ofereça um botão para desativar a verificação automática.</p>

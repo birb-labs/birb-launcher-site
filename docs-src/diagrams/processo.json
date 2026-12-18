@@ -1,0 +1,7 @@
+{"type":"flow","title":"O processo filho e as duas saídas lidas em paralelo.","cw":215,"ch":95,"nodes":[
+{"id":"p","label":"Processo do Java","col":0,"row":1,"kind":"start"},
+{"id":"o","label":"Leitor da saída padrão","col":1,"row":0},
+{"id":"e","label":"Leitor da saída de erro","col":1,"row":2},
+{"id":"d","label":"Painel de logs","col":2,"row":0},
+{"id":"f","label":"Arquivo de log da instância","col":2,"row":2,"kind":"store"}
+],"edges":[["p","o"],["p","e"],["o","d"],["e","d"],["o","f"],["e","f"]]}

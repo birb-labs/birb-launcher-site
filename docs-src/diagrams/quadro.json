@@ -1,0 +1,8 @@
+{"type":"flow","title":"Um quadro no modo imediato: ler mensagens, desenhar e coletar ações.","cw":205,"ch":100,"nodes":[
+{"id":"a","label":"Início do quadro","col":0,"row":0,"kind":"start"},
+{"id":"b","label":"Aplicar mensagens recebidas","col":1,"row":0},
+{"id":"c","label":"Descrever a tela a partir do estado","col":2,"row":0},
+{"id":"d","label":"Coletar cliques e entradas","col":3,"row":0},
+{"id":"e","label":"Enviar comandos ao núcleo","col":3,"row":1},
+{"id":"f","label":"Próximo quadro","col":2,"row":1,"kind":"start"}
+],"edges":[["a","b"],["b","c"],["c","d"],["d","e"],["e","f"]]}

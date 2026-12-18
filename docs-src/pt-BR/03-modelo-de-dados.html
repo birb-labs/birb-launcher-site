@@ -1,0 +1,49 @@
+<!--title: Modelo de dados | Instâncias, contas, configurações, onde cada coisa fica no disco e como evoluir os formatos.-->
+<p class="lead">Um launcher não tem banco de dados: ele tem pastas e arquivos. Desenhar bem essa organização é o que torna o resto simples, porque o disco passa a ser a fonte da verdade.</p>
+
+<h2>Raiz de dados</h2>
+<p>Todo dado do launcher vive sob uma única pasta raiz, escolhida conforme a convenção de cada sistema: no Linux, o diretório de dados do usuário (XDG); no Windows, a pasta de dados de aplicativo do perfil. Um módulo de caminhos é o único que conhece essa raiz e entrega ao resto do programa caminhos já resolvidos. Assim, mudar a localização, ou oferecer um modo portátil, mexe em um único ponto.</p>
+<p>Separe sempre três categorias, porque elas têm ciclos de vida diferentes:</p>
+<table>
+<tr><th>Categoria</th><th>Exemplo</th><th>Pode ser apagada?</th></tr>
+<tr><td>Configuração</td><td>Preferências, contas, lista de instâncias</td><td>Não. É do usuário.</td></tr>
+<tr><td>Dados compartilhados</td><td>Bibliotecas, assets, runtimes Java</td><td>Sim, o launcher baixa de novo.</td></tr>
+<tr><td>Dados de instância</td><td>Mundos, mods, capturas de tela</td><td>Não. É do usuário.</td></tr>
+</table>
+<pre class="tree">raiz/
+  config/            preferências e contas
+  shared/
+    libraries/       bibliotecas Java, organizadas como num repositório Maven
+    assets/          índices e objetos endereçados por hash
+    versions/        JSON e jar de cada versão do jogo
+    runtimes/        Java baixados
+  instances/
+    nome-da-instância/
+      instância (metadados)
+      game/          o diretório do jogo: mods, saves, options
+  cache/             respostas de rede e arquivos temporários
+  logs/</pre>
+
+<h2>Entidades principais</h2>
+{{diagram:entidades}}
+<ul>
+<li><strong>Instância</strong>: uma instalação isolada. Guarda nome, versão do Minecraft, loader escolhido e sua versão, memória, argumentos extras, e a referência opcional ao modpack que a originou. Não guarda arquivos compartilhados, só referências a eles.</li>
+<li><strong>Conta</strong>: identificador, nome de jogador, UUID e tokens de acesso e renovação. Só existem contas Microsoft com o jogo adquirido.</li>
+<li><strong>Configurações globais</strong>: idioma, tema, pasta de dados, política de memória padrão, canal de atualização.</li>
+<li><strong>Perfil de Java</strong>: caminho e versão de um runtime conhecido.</li>
+</ul>
+
+<h2>Formato dos arquivos</h2>
+<p>Use JSON para dados que também são lidos por ferramentas externas ou que espelham formatos da Mojang, e TOML ou JSON para configurações que um humano pode querer editar. O essencial não é o formato, e sim três regras:</p>
+<ol>
+<li><strong>Versione.</strong> Todo arquivo persistido carrega um número de versão de esquema. Na leitura, arquivos antigos passam por uma cadeia de migrações até o formato atual.</li>
+<li><strong>Seja tolerante na leitura e rigoroso na escrita.</strong> Campos desconhecidos são ignorados e campos ausentes recebem padrão. Assim, uma versão nova do launcher não quebra ao abrir dados de uma mais antiga, nem o contrário.</li>
+<li><strong>Escreva de forma atômica.</strong> Gravar em arquivo temporário na mesma pasta e depois renomear impede que uma queda de energia deixe um arquivo pela metade.</li>
+</ol>
+{{diagram:escrita-atomica}}
+
+<h2>Identidade e nomes</h2>
+<p>O nome exibido de uma instância é livre, mas o nome da pasta deve ser derivado dele e ser único, sem caracteres problemáticos entre sistemas (barras, dois-pontos, espaços no fim). Prefira guardar um identificador estável dentro dos metadados e tratar a pasta como detalhe; renomear a instância não deve exigir mover nada.</p>
+
+<h2>Erros</h2>
+<p>Defina um tipo de erro por módulo do núcleo, com variantes que descrevem a causa de forma que a interface consiga explicar ao usuário. Na fronteira com a janela, converta o erro técnico em uma mensagem humana e guarde o detalhe completo no log. Erros de rede, de disco, de formato e de autenticação pedem reações diferentes (tentar de novo, liberar espaço, reportar, refazer login), então não os junte em um erro único e vago.</p>

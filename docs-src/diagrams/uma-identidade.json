@@ -1,0 +1,5 @@
+{"type":"layers","title":"Uma só identidade de aplicativo em todos os caminhos de login.","layers":[
+{"label":"Launcher","items":["Login inicial","Renovação silenciosa","Reautenticação"]},
+{"label":"Identidade","items":["Identificador único do projeto, fixo e não editável"]},
+{"label":"Mojang e Microsoft","items":["Registro do aplicativo","Aprovação da Mojang"]}
+]}

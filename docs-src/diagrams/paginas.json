@@ -1,0 +1,8 @@
+{"type":"flow","title":"Navegação entre páginas, sempre intermediada pelo estado raiz.","cw":200,"ch":95,"nodes":[
+{"id":"i","label":"Instâncias","col":0,"row":0},
+{"id":"d","label":"Detalhe da instância","col":1,"row":0},
+{"id":"c","label":"Contas","col":0,"row":1},
+{"id":"x","label":"Descobrir","col":1,"row":1},
+{"id":"s","label":"Configurações","col":2,"row":0},
+{"id":"l","label":"Logs","col":2,"row":1}
+],"edges":[["i","d","abrir"],["i","c"],["c","x","","dash"],["d","s","","dash"],["s","l","","dash"]]}

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interface gráfica | Documentação Birb Launcher</title>
+<meta name="description" content="Modo imediato com egui, estado da aplicação, comunicação com tarefas assíncronas, páginas, temas e idiomas.">
+<meta name="theme-color" content="#0b0410">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top"><div class="bar"><a class="brand" href="/"><img src="/logo.svg" alt="" width="46" height="46"><span>Birb Launcher</span></a><div class="tools"><a class="dl-top" href="/docs/pt-BR/">Documentação</a><button id="theme" class="sq" type="button" aria-label="Theme"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></div></div></header>
+<div class="docs">
+<aside class="docs-nav"><strong>Documentação</strong><nav><a href="/docs/pt-BR/visao-geral.html">Visão geral</a><a href="/docs/pt-BR/organizacao-do-projeto.html">Organização do projeto</a><a href="/docs/pt-BR/modelo-de-dados.html">Modelo de dados</a><a href="/docs/pt-BR/rede-e-downloads.html">Rede e downloads</a><a href="/docs/pt-BR/manifestos-mojang.html">Manifestos da Mojang</a><a href="/docs/pt-BR/java.html">Java e runtimes</a><a href="/docs/pt-BR/autenticacao.html">Autenticação Microsoft</a><a href="/docs/pt-BR/loaders-e-modpacks.html">Loaders e modpacks</a><a href="/docs/pt-BR/lancamento.html">Lançamento do jogo</a><a href="/docs/pt-BR/interface.html" aria-current="page">Interface gráfica</a><a href="/docs/pt-BR/concorrencia.html">Concorrência e assíncrono</a><a href="/docs/pt-BR/atualizacao-e-distribuicao.html">Atualização e distribuição</a><a href="/docs/pt-BR/seguranca-e-conformidade.html">Segurança e conformidade</a><a href="/docs/pt-BR/testes-e-qualidade.html">Testes e qualidade</a><a href="/docs/pt-BR/roteiro.html">Roteiro de construção</a><a href="/docs/pt-BR/glossario.html">Glossário</a></nav></aside>
+<article class="doc">
+<h1>Interface gráfica</h1>
+<p class="lead">A interface é a parte fina do programa. O trabalho dela é mostrar o estado atual e transformar cliques em pedidos ao núcleo, sem nunca bloquear o desenho da janela.</p>
+
+<h2>Modo imediato e modo retido</h2>
+<p>Em interfaces de <strong>modo retido</strong> (como as de Qt ou GTK), a janela é uma árvore de objetos que você cria uma vez e modifica depois. Em interfaces de <strong>modo imediato</strong> (como egui), a cada quadro você descreve a tela inteira a partir do estado atual. O modo imediato combina bem com Rust: não há objetos de interface com ciclo de vida para sincronizar, e o estado é uma estrutura comum, com um dono claro.</p>
+<p>O custo é que o desenho roda muitas vezes por segundo. Por isso a regra absoluta é: <strong>o código de desenhar nunca faz trabalho demorado</strong>. Nada de rede, disco pesado ou espera dentro do desenho.</p>
+<figure class="diagram"><svg viewBox="0 0 840 210" role="img" aria-label="Um quadro no modo imediato: ler mensagens, desenhar e coletar ações."><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dg-arrow"/></marker></defs><path class="dg-line" d="M187.5 55.0L242.5 55.0" marker-end="url(#ar)"/><path class="dg-line" d="M392.5 55.0L447.5 55.0" marker-end="url(#ar)"/><path class="dg-line" d="M597.5 55.0L652.5 55.0" marker-end="url(#ar)"/><path class="dg-line" d="M727.5 83.0L727.5 127.0" marker-end="url(#ar)"/><path class="dg-line" d="M652.5 155.0L597.5 155.0" marker-end="url(#ar)"/><rect class="dg-box dg-start" x="37.5" y="27.0" width="150" height="56" rx="28.0"/><text class="dg-t" text-anchor="middle"><tspan x="112.5" y="60.0">Início do quadro</tspan></text><rect class="dg-box" x="242.5" y="27.0" width="150" height="56"/><text class="dg-t" text-anchor="middle"><tspan x="317.5" y="50.5">Aplicar mensagens</tspan><tspan x="317.5" y="69.5">recebidas</tspan></text><rect class="dg-box" x="447.5" y="27.0" width="150" height="56"/><text class="dg-t" text-anchor="middle"><tspan x="522.5" y="50.5">Descrever a tela a</tspan><tspan x="522.5" y="69.5">partir do estado</tspan></text><rect class="dg-box" x="652.5" y="27.0" width="150" height="56"/><text class="dg-t" text-anchor="middle"><tspan x="727.5" y="50.5">Coletar cliques e</tspan><tspan x="727.5" y="69.5">entradas</tspan></text><rect class="dg-box" x="652.5" y="127.0" width="150" height="56"/><text class="dg-t" text-anchor="middle"><tspan x="727.5" y="150.5">Enviar comandos ao</tspan><tspan x="727.5" y="169.5">núcleo</tspan></text><rect class="dg-box dg-start" x="447.5" y="127.0" width="150" height="56" rx="28.0"/><text class="dg-t" text-anchor="middle"><tspan x="522.5" y="160.0">Próximo quadro</tspan></text></svg><figcaption>Um quadro no modo imediato: ler mensagens, desenhar e coletar ações.</figcaption></figure>
+
+<h2>Estado da aplicação</h2>
+<p>Concentre o estado em uma estrutura raiz, dividida em três partes:</p>
+<ul>
+<li><strong>Estado de domínio em cache</strong>: lista de instâncias, contas, configurações. É uma cópia de leitura rápida do que existe no núcleo.</li>
+<li><strong>Estado de tela</strong>: qual página está aberta, texto digitado, seleção, diálogos abertos. Descartável.</li>
+<li><strong>Estado de operações</strong>: tarefas em andamento, com progresso e eventual erro. Cada tarefa tem um identificador para que a interface possa cancelá-la.</li>
+</ul>
+
+<h2>Ponte com o mundo assíncrono</h2>
+<p>O núcleo usa um runtime assíncrono; a interface roda em seu próprio laço. A ponte entre os dois é um par de canais:</p>
+<figure class="diagram"><svg viewBox="0 0 730 458" role="img" aria-label="A ponte entre a interface e o runtime assíncrono."><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dg-arrow"/></marker></defs><line class="dg-life" x1="135.0" y1="52" x2="135.0" y2="448"/><rect class="dg-box dg-start" x="65.0" y="8" width="140" height="40" rx="6"/><text class="dg-t" text-anchor="middle"><tspan x="135.0" y="33.0">Interface</tspan></text><line class="dg-life" x1="365.0" y1="52" x2="365.0" y2="448"/><rect class="dg-box dg-start" x="295.0" y="8" width="140" height="40" rx="6"/><text class="dg-t" text-anchor="middle"><tspan x="365.0" y="33.0">Canal</tspan></text><line class="dg-life" x1="595.0" y1="52" x2="595.0" y2="448"/><rect class="dg-box dg-start" x="525.0" y="8" width="140" height="40" rx="6"/><text class="dg-t" text-anchor="middle"><tspan x="595.0" y="33.0">Tarefa no runtime</tspan></text><line class="dg-line" x1="135.0" y1="114" x2="595.0" y2="114" marker-end="url(#ar)"/><text class="dg-t dg-small" text-anchor="middle"><tspan x="365.0" y="106">Comando: instalar instância</tspan></text><line class="dg-line" x1="595.0" y1="168" x2="365.0" y2="168" marker-end="url(#ar)"/><text class="dg-t dg-small" text-anchor="middle"><tspan x="480.0" y="160">Progresso 10%</tspan></text><line class="dg-line" x1="595.0" y1="222" x2="365.0" y2="222" marker-end="url(#ar)"/><text class="dg-t dg-small" text-anchor="middle"><tspan x="480.0" y="214">Progresso 60%</tspan></text><line class="dg-line" x1="135.0" y1="276" x2="365.0" y2="276" marker-end="url(#ar)"/><text class="dg-t dg-small" text-anchor="middle"><tspan x="250.0" y="268">Esvazia o canal no início do quadro</tspan></text><line class="dg-line" x1="595.0" y1="330" x2="365.0" y2="330" marker-end="url(#ar)"/><text class="dg-t dg-small" text-anchor="middle"><tspan x="480.0" y="322">Concluído ou erro</tspan></text><line class="dg-line dg-dash" x1="365.0" y1="384" x2="135.0" y2="384" marker-end="url(#ar)"/><text class="dg-t dg-small" text-anchor="middle"><tspan x="250.0" y="376">Pede novo quadro</tspan></text></svg><figcaption>A ponte entre a interface e o runtime assíncrono.</figcaption></figure>
+<ul>
+<li>A interface envia <strong>comandos</strong> (“iniciar instalação da instância X”) ao executar uma ação do usuário. O comando dispara uma tarefa no runtime.</li>
+<li>A tarefa envia <strong>mensagens</strong> de volta (progresso, resultado, erro) por um canal.</li>
+<li>No início de cada quadro, a interface <strong>esvazia o canal</strong> sem esperar, aplica as mensagens ao estado e redesenha. Ao receber uma mensagem a partir de outra thread, peça um novo quadro à janela, senão ela só atualizará quando o usuário mexer o mouse.</li>
+</ul>
+<p>Para operações de “carregar algo e mostrar”, um tipo simples ajuda a manter o desenho limpo: um valor que é ou “ainda não pedido”, ou “carregando”, ou “pronto com dado”, ou “falhou com erro”. A página decide o que mostrar em cada caso, e nunca precisa perguntar se a tarefa terminou.</p>
+
+<h2>Navegação e páginas</h2>
+<p>Cada página é uma unidade com seu próprio estado de tela e uma função de desenho que recebe uma visão do estado da aplicação. Um enum com as páginas e um seletor na barra lateral bastam. Páginas recomendadas: Instâncias, Detalhe da instância, Contas, Descobrir (modpacks e mods), Configurações, Logs. Evite que páginas se chamem entre si: elas pedem navegação ao estado raiz.</p>
+<figure class="diagram"><svg viewBox="0 0 620 200" role="img" aria-label="Navegação entre páginas, sempre intermediada pelo estado raiz."><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dg-arrow"/></marker></defs><path class="dg-line" d="M185.0 52.5L235.0 52.5" marker-end="url(#ar)"/><text class="dg-t dg-small" text-anchor="middle"><tspan x="210.0" y="46.5">abrir</tspan></text><path class="dg-line" d="M110.0 80.5L110.0 119.5" marker-end="url(#ar)"/><path class="dg-line dg-dash" d="M185.0 147.5L235.0 147.5" marker-end="url(#ar)"/><path class="dg-line dg-dash" d="M385.0 52.5L435.0 52.5" marker-end="url(#ar)"/><path class="dg-line dg-dash" d="M510.0 80.5L510.0 119.5" marker-end="url(#ar)"/><rect class="dg-box" x="35.0" y="24.5" width="150" height="56"/><text class="dg-t" text-anchor="middle"><tspan x="110.0" y="57.5">Instâncias</tspan></text><rect class="dg-box" x="235.0" y="24.5" width="150" height="56"/><text class="dg-t" text-anchor="middle"><tspan x="310.0" y="48.0">Detalhe da</tspan><tspan x="310.0" y="67.0">instância</tspan></text><rect class="dg-box" x="35.0" y="119.5" width="150" height="56"/><text class="dg-t" text-anchor="middle"><tspan x="110.0" y="152.5">Contas</tspan></text><rect class="dg-box" x="235.0" y="119.5" width="150" height="56"/><text class="dg-t" text-anchor="middle"><tspan x="310.0" y="152.5">Descobrir</tspan></text><rect class="dg-box" x="435.0" y="24.5" width="150" height="56"/><text class="dg-t" text-anchor="middle"><tspan x="510.0" y="57.5">Configurações</tspan></text><rect class="dg-box" x="435.0" y="119.5" width="150" height="56"/><text class="dg-t" text-anchor="middle"><tspan x="510.0" y="152.5">Logs</tspan></text></svg><figcaption>Navegação entre páginas, sempre intermediada pelo estado raiz.</figcaption></figure>
+
+<h2>Temas</h2>
+<p>Defina o tema como um conjunto de valores (cores de fundo, de texto, de destaque, raio de cantos, espaçamentos, escala de fonte) aplicado ao contexto de desenho uma vez por mudança, e não a cada quadro. Ofereça ao menos claro e escuro, siga a preferência do sistema por padrão, e garanta contraste suficiente entre texto e fundo. Para a identidade visual, mantenha uma paleta pequena: uma cor de destaque, neutros, e cores de estado (sucesso, aviso, erro).</p>
+
+<h2>Idiomas</h2>
+<p>Todo texto visível vem de uma tabela de traduções indexada por chave, nunca escrito direto no código de desenho. Comece com português, inglês e espanhol. Um teste automático deve garantir que toda chave tem todas as traduções, pois o esquecimento de uma tradução só aparece em produção. Para quantidades (“1 mod”, “2 mods”) use regras de plural por idioma.</p>
+
+<h2>Acessibilidade</h2>
+<p>Garanta navegação por teclado com foco visível, escala de interface ajustável, texto que não depende só de cor para transmitir estado, e rótulos descritivos nos controles que só têm ícone.</p>
+
+<nav class="pager"><a class="prev" href="/docs/pt-BR/lancamento.html"><small>Anterior</small>Lançamento do jogo</a><a class="next" href="/docs/pt-BR/concorrencia.html"><small>Próxima</small>Concorrência e assíncrono</a></nav>
+<p class="disclaimer">Birb Launcher é um projeto independente. Não é um produto oficial do Minecraft e não é aprovado nem associado à Mojang ou à Microsoft.</p>
+</article>
+</div>
+<script src="/docs.js"></script>
+</body>
+</html>

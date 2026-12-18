@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rede e downloads | Documentação Birb Launcher</title>
+<meta name="description" content="Cliente HTTP, verificação de integridade, paralelismo, tentativas e cache.">
+<meta name="theme-color" content="#0b0410">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top"><div class="bar"><a class="brand" href="/"><img src="/logo.svg" alt="" width="46" height="46"><span>Birb Launcher</span></a><div class="tools"><a class="dl-top" href="/docs/pt-BR/">Documentação</a><button id="theme" class="sq" type="button" aria-label="Theme"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></div></div></header>
+<div class="docs">
+<aside class="docs-nav"><strong>Documentação</strong><nav><a href="/docs/pt-BR/visao-geral.html">Visão geral</a><a href="/docs/pt-BR/organizacao-do-projeto.html">Organização do projeto</a><a href="/docs/pt-BR/modelo-de-dados.html">Modelo de dados</a><a href="/docs/pt-BR/rede-e-downloads.html" aria-current="page">Rede e downloads</a><a href="/docs/pt-BR/manifestos-mojang.html">Manifestos da Mojang</a><a href="/docs/pt-BR/java.html">Java e runtimes</a><a href="/docs/pt-BR/autenticacao.html">Autenticação Microsoft</a><a href="/docs/pt-BR/loaders-e-modpacks.html">Loaders e modpacks</a><a href="/docs/pt-BR/lancamento.html">Lançamento do jogo</a><a href="/docs/pt-BR/interface.html">Interface gráfica</a><a href="/docs/pt-BR/concorrencia.html">Concorrência e assíncrono</a><a href="/docs/pt-BR/atualizacao-e-distribuicao.html">Atualização e distribuição</a><a href="/docs/pt-BR/seguranca-e-conformidade.html">Segurança e conformidade</a><a href="/docs/pt-BR/testes-e-qualidade.html">Testes e qualidade</a><a href="/docs/pt-BR/roteiro.html">Roteiro de construção</a><a href="/docs/pt-BR/glossario.html">Glossário</a></nav></aside>
+<article class="doc">
+<h1>Rede e downloads</h1>
+<p class="lead">Uma instalação típica baixa de centenas a milhares de arquivos. A confiabilidade do launcher depende de tratar cada download como algo que pode falhar, chegar corrompido ou ser interrompido.</p>
+
+<h2>Um cliente, vários usos</h2>
+<p>Crie um único cliente HTTP na inicialização e compartilhe-o com todo o núcleo. Ele mantém um pool de conexões reaproveitáveis, o que reduz muito o tempo de baixar muitos arquivos pequenos do mesmo servidor. Configure uma identificação (User-Agent) honesta com nome e versão do launcher e um contato: o Modrinth e outros serviços exigem isso e bloqueiam clientes anônimos. Defina tempos limites separados para conectar e para o corpo completo da resposta.</p>
+
+<h2>Integridade primeiro</h2>
+<p>As APIs da Mojang publicam, para cada arquivo, o tamanho e um hash (SHA-1 nos manifestos oficiais). A regra de ouro é: <strong>um arquivo só existe no seu destino final se o hash conferir</strong>. Para isso:</p>
+<ol>
+<li>Baixe para um nome temporário na mesma pasta, calculando o hash enquanto os bytes chegam.</li>
+<li>Ao terminar, compare tamanho e hash com o esperado.</li>
+<li>Se conferir, renomeie para o destino. Se não, apague e conte como falha.</li>
+</ol>
+<p>Antes de baixar, verifique o que já está no disco. Se o arquivo existe com o hash certo, pule. Isso torna a instalação <em>idempotente</em>: rodar de novo só baixa o que falta, e é isso que permite retomar após uma interrupção.</p>
+<figure class="diagram"><svg viewBox="0 0 820 220" role="img" aria-label="Ciclo de um único arquivo: só o que passa na verificação chega ao destino."><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dg-arrow"/></marker></defs><path class="dg-line" d="M110.0 97.5L110.0 134.5" marker-end="url(#ar)"/><text class="dg-t dg-small" text-anchor="start"><tspan x="120.0" y="120.0">sim</tspan></text><path class="dg-line" d="M195.0 57.5L235.0 57.5" marker-end="url(#ar)"/><text class="dg-t dg-small" text-anchor="middle"><tspan x="215.0" y="51.5">não</tspan></text><path class="dg-line" d="M385.0 57.5L425.0 57.5" marker-end="url(#ar)"/><path class="dg-line" d="M595.0 57.5L635.0 57.5" marker-end="url(#ar)"/><text class="dg-t dg-small" text-anchor="middle"><tspan x="615.0" y="51.5">sim</tspan></text><path class="dg-line" d="M510.0 97.5L510.0 134.5" marker-end="url(#ar)"/><text class="dg-t dg-small" text-anchor="start"><tspan x="520.0" y="120.0">não</tspan></text><polygon class="dg-box dg-decision" points="110.0,17.5 195.0,57.5 110.0,97.5 25.0,57.5"/><text class="dg-t" text-anchor="middle"><tspan x="110.0" y="53.0">Já existe com</tspan><tspan x="110.0" y="72.0">o hash certo?</tspan></text><rect class="dg-box" x="235.0" y="29.5" width="150" height="56"/><text class="dg-t" text-anchor="middle"><tspan x="310.0" y="53.0">Baixar para</tspan><tspan x="310.0" y="72.0">arquivo temporário</tspan></text><polygon class="dg-box dg-decision" points="510.0,17.5 595.0,57.5 510.0,97.5 425.0,57.5"/><text class="dg-t" text-anchor="middle"><tspan x="510.0" y="62.5">Hash confere?</tspan></text><rect class="dg-box dg-start" x="635.0" y="29.5" width="150" height="56" rx="28.0"/><text class="dg-t" text-anchor="middle"><tspan x="710.0" y="53.0">Renomear para o</tspan><tspan x="710.0" y="72.0">destino</tspan></text><rect class="dg-box dg-start" x="35.0" y="134.5" width="150" height="56" rx="28.0"/><text class="dg-t" text-anchor="middle"><tspan x="110.0" y="167.5">Pular</tspan></text><rect class="dg-box" x="435.0" y="134.5" width="150" height="56"/><text class="dg-t" text-anchor="middle"><tspan x="510.0" y="158.0">Apagar e tentar de</tspan><tspan x="510.0" y="177.0">novo</tspan></text></svg><figcaption>Ciclo de um único arquivo: só o que passa na verificação chega ao destino.</figcaption></figure>
+
+<h2>Paralelismo controlado</h2>
+<p>Baixar tudo em sequência é lento; baixar tudo ao mesmo tempo estoura limites de conexão e de memória. O modelo recomendado é uma fila de trabalhos com um limite de concorrência (algo entre oito e dezesseis conexões simultâneas costuma ser um bom ponto de partida). Cada trabalho é independente, então a falha de um não derruba os outros: ao final, o resultado é a lista dos que falharam.</p>
+<figure class="diagram"><svg viewBox="0 0 650 280" role="img" aria-label="Fila com limite de concorrência: vários trabalhadores consomem a mesma lista."><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dg-arrow"/></marker></defs><path class="dg-line" d="M190.0 140.0L325.0 140.0L325.0 78.0" marker-end="url(#ar)"/><path class="dg-line" d="M190.0 140.0L250.0 140.0" marker-end="url(#ar)"/><path class="dg-line" d="M190.0 140.0L325.0 140.0L325.0 202.0" marker-end="url(#ar)"/><path class="dg-line" d="M400.0 50.0L535.0 50.0L535.0 112.0" marker-end="url(#ar)"/><path class="dg-line" d="M400.0 140.0L460.0 140.0" marker-end="url(#ar)"/><path class="dg-line" d="M400.0 230.0L535.0 230.0L535.0 168.0" marker-end="url(#ar)"/><rect class="dg-box dg-store" x="40.0" y="112.0" width="150" height="56" rx="10"/><text class="dg-t" text-anchor="middle"><tspan x="115.0" y="135.5">Lista de arquivos</tspan><tspan x="115.0" y="154.5">pendentes</tspan></text><rect class="dg-box" x="250.0" y="22.0" width="150" height="56"/><text class="dg-t" text-anchor="middle"><tspan x="325.0" y="55.0">Trabalhador 1</tspan></text><rect class="dg-box" x="250.0" y="112.0" width="150" height="56"/><text class="dg-t" text-anchor="middle"><tspan x="325.0" y="145.0">Trabalhador 2</tspan></text><rect class="dg-box" x="250.0" y="202.0" width="150" height="56"/><text class="dg-t" text-anchor="middle"><tspan x="325.0" y="235.0">Trabalhador N</tspan></text><rect class="dg-box dg-start" x="460.0" y="112.0" width="150" height="56" rx="28.0"/><text class="dg-t" text-anchor="middle"><tspan x="535.0" y="126.0">Resultado e</tspan><tspan x="535.0" y="145.0">eventos de</tspan><tspan x="535.0" y="164.0">progresso</tspan></text></svg><figcaption>Fila com limite de concorrência: vários trabalhadores consomem a mesma lista.</figcaption></figure>
+
+<h2>Tentativas e esperas</h2>
+<p>Falhas de rede são normais. Faça novas tentativas apenas para erros que podem se resolver sozinhos: queda de conexão, tempo esgotado, respostas 5xx e 429 (excesso de requisições). Não repita para 404 ou erro de hash persistente. Entre tentativas, aumente a espera de forma exponencial com um pouco de aleatoriedade, para que milhares de usuários não voltem todos no mesmo instante. Respeite o cabeçalho que indica quanto esperar quando o servidor o enviar.</p>
+
+<h2>Progresso e cancelamento</h2>
+<p>O download publica eventos de progresso (bytes e arquivos concluídos, total esperado) por um canal, e a interface os mostra. O total só é conhecido depois de resolver a lista de arquivos, então a interface deve ter uma fase “preparando” antes de ter porcentagem. O cancelamento deve ser cooperativo: ao receber o sinal, as tarefas param, removem seus temporários e devolvem controle.</p>
+
+<h2>Cache de metadados</h2>
+<p>Manifestos de versão mudam pouco. Guarde as respostas em cache com a data e use os mecanismos do próprio HTTP (ETag e If-None-Match) para perguntar ao servidor se algo mudou, recebendo uma resposta vazia quando não mudou. Se o usuário estiver sem internet, o cache permite abrir o launcher e jogar o que já está instalado.</p>
+
+<h2>Segurança no transporte</h2>
+<ul>
+<li>Use apenas HTTPS e valide certificados com o repositório de certificados do sistema.</li>
+<li>Nunca siga redirecionamentos para endereços internos ou para outro protocolo.</li>
+<li>Ao extrair um arquivo ZIP (modpacks, bibliotecas), rejeite caminhos que tentam sair da pasta de destino, como os que contêm “..” ou começam na raiz.</li>
+<li>Limite o tamanho máximo aceito por arquivo para evitar esgotar o disco.</li>
+</ul>
+
+<nav class="pager"><a class="prev" href="/docs/pt-BR/modelo-de-dados.html"><small>Anterior</small>Modelo de dados</a><a class="next" href="/docs/pt-BR/manifestos-mojang.html"><small>Próxima</small>Manifestos da Mojang</a></nav>
+<p class="disclaimer">Birb Launcher é um projeto independente. Não é um produto oficial do Minecraft e não é aprovado nem associado à Mojang ou à Microsoft.</p>
+</article>
+</div>
+<script src="/docs.js"></script>
+</body>
+</html>

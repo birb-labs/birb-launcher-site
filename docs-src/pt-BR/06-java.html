@@ -1,0 +1,30 @@
+<!--title: Java e runtimes | Qual Java cada versão exige, como detectar, instalar e escolher um runtime.-->
+<p class="lead">O Minecraft não funciona com qualquer Java. A versão exigida mudou várias vezes e o launcher precisa entregar exatamente a que cada versão do jogo pede, sem que o usuário tenha que instalar nada.</p>
+
+<h2>Que Java cada versão pede</h2>
+<p>O JSON da versão informa a versão principal do Java exigida (e um nome de componente, no caso do runtime distribuído pela Mojang). A regra geral, útil para planejar testes, é a que segue.</p>
+{{diagram:java-versoes}}
+<p>Como a exigência vem do próprio JSON, o launcher não deve ter uma tabela fixa: leia o campo e trate a tabela acima só como referência para os testes. Para versões antigas sem o campo, assuma o Java 8.</p>
+
+<h2>Três fontes de runtime</h2>
+<table>
+<tr><th>Fonte</th><th>Vantagem</th><th>Cuidado</th></tr>
+<tr><td>Runtime da Mojang</td><td>É o mesmo que o launcher oficial usa; compatível por definição.</td><td>Distribuído por um índice próprio, com lista de arquivos e hashes; falta suporte a algumas combinações de sistema e arquitetura.</td></tr>
+<tr><td>Distribuição aberta (por exemplo, Eclipse Temurin)</td><td>API pública, cobre mais plataformas e versões.</td><td>É preciso escolher imagem de JRE ou JDK, extrair e validar o arquivo compactado.</td></tr>
+<tr><td>Java já instalado no sistema</td><td>Nenhum download.</td><td>Versão e origem desconhecidas; use apenas se o usuário escolher explicitamente.</td></tr>
+</table>
+<p>A recomendação é tentar nessa ordem: o runtime da Mojang quando disponível para a plataforma, depois uma distribuição aberta, e deixar o Java do sistema como escolha manual avançada.</p>
+
+<h2>Fluxo de escolha</h2>
+{{diagram:escolha-java}}
+
+<h2>Instalação de um runtime</h2>
+<ol>
+<li>Descubra o sistema operacional e a arquitetura (x86_64, ARM64). Esse par define qual pacote baixar.</li>
+<li>Baixe o pacote com a mesma disciplina de verificação por hash da página de downloads.</li>
+<li>Extraia para a pasta de runtimes, em um subdiretório por versão principal. Nunca extraia por cima de um runtime existente em uso.</li>
+<li>Marque o executável como executável no Linux e confirme rodando o runtime com a opção de versão, lendo a saída para validar que é o esperado.</li>
+</ol>
+
+<h2>Configuração de memória e argumentos</h2>
+<p>Memória máxima é a configuração que mais impacta a experiência. Ofereça um valor padrão calculado a partir da memória física do computador (por exemplo, uma fração conservadora, com piso e teto) e um controle simples para o usuário. Argumentos extras da JVM são um recurso avançado: valide o formato e avise que valores errados impedem o jogo de iniciar. Mantenha os argumentos obrigatórios do JSON separados dos do usuário, para que a ordem final seja sempre previsível.</p>

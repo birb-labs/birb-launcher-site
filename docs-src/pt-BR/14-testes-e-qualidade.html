@@ -1,0 +1,49 @@
+<!--title: Testes e qualidade | O que testar em cada camada, como simular rede e disco e quais verificações automáticas manter.-->
+<p class="lead">A separação entre núcleo e interface existe em boa parte para permitir testar. Quase tudo que importa em um launcher pode ser verificado sem abrir uma janela e sem internet.</p>
+
+<h2>A pirâmide de testes</h2>
+{{diagram:piramide}}
+<ul>
+<li><strong>Testes de unidade</strong> (muitos, rápidos): funções puras como avaliação de regras de bibliotecas, substituição de marcadores, comparação de versões, leitura de formatos. Ficam ao lado do código.</li>
+<li><strong>Testes de integração</strong> (alguns): fluxos completos contra um servidor falso local e uma pasta temporária, como “instalar uma versão e verificar os arquivos”.</li>
+<li><strong>Testes ponta a ponta</strong> (poucos, manuais ou semiautomáticos): iniciar o jogo de verdade em uma máquina limpa, antes de cada release.</li>
+</ul>
+
+<h2>Amostras reais como base</h2>
+<p>O que mais quebra um launcher é o JSON do mundo real. Guarde, no repositório, amostras de manifestos de versões de épocas diferentes (formato antigo de argumentos, formato novo, nativos antigos, nativos modernos, loader com herança) e escreva testes que as resolvem e conferem o resultado. Cada bug de compatibilidade encontrado vira uma amostra nova e um teste novo.</p>
+
+<h2>Isolando o mundo externo</h2>
+<table>
+<tr><th>Dependência</th><th>Como isolar no teste</th></tr>
+<tr><td>Rede</td><td>Servidor HTTP local de teste, devolvendo arquivos e erros programados (inclusive hash errado e queda no meio).</td></tr>
+<tr><td>Disco</td><td>Pasta temporária única por teste, apagada ao final.</td></tr>
+<tr><td>Relógio</td><td>Tempo injetado como parâmetro, para testar expiração de tokens.</td></tr>
+<tr><td>Sistema operacional</td><td>Tipo de sistema como valor passado à função, para testar as regras de Linux e de Windows em qualquer máquina.</td></tr>
+<tr><td>Serviços de autenticação</td><td>Respostas gravadas e servidor falso; nunca credenciais reais em testes automáticos.</td></tr>
+</table>
+
+<h2>Casos que devem ter teste</h2>
+<ul>
+<li>Download interrompido no meio e retomado.</li>
+<li>Hash incorreto recusado e arquivo temporário removido.</li>
+<li>ZIP com caminho malicioso rejeitado.</li>
+<li>Arquivo de configuração antigo migrado para o formato atual.</li>
+<li>Token expirado renovado; renovação que falha pedindo novo login.</li>
+<li>Conta sem o jogo recusada e nada salvo.</li>
+<li>Duas operações simultâneas na mesma instância: a segunda é recusada.</li>
+<li>Todas as chaves de tradução presentes em todos os idiomas.</li>
+</ul>
+
+<h2>Verificações automáticas em toda mudança</h2>
+<ol>
+<li>Formatação padronizada.</li>
+<li>Análise estática com avisos tratados como erros.</li>
+<li>Testes em Linux e Windows.</li>
+<li>Verificação de dependências com vulnerabilidades conhecidas e de licenças.</li>
+</ol>
+
+<h2>Observabilidade</h2>
+<p>Use logs estruturados com níveis. Registre decisões (“escolhi o Java 21 porque a versão exige”), não apenas erros: isso é o que permite entender um relato de problema. Salve logs em arquivos com rotação para não crescerem sem limite, e garanta que nunca contenham tokens.</p>
+
+<h2>Desempenho</h2>
+<p>Meça antes de otimizar. Os pontos que costumam pesar: tempo de abertura (carregue tudo que for caro de forma preguiçosa), instalação com milhares de arquivos pequenos (reuse conexões, limite concorrência), e uso de memória ao calcular hash (processe em blocos, nunca leia o arquivo inteiro de uma vez).</p>

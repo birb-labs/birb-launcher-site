@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testes e qualidade | Documentação Birb Launcher</title>
+<meta name="description" content="O que testar em cada camada, como simular rede e disco e quais verificações automáticas manter.">
+<meta name="theme-color" content="#0b0410">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/docs.css">
+</head>
+<body>
+<header class="top"><div class="bar"><a class="brand" href="/"><img src="/logo.svg" alt="" width="46" height="46"><span>Birb Launcher</span></a><div class="tools"><a class="dl-top" href="/docs/pt-BR/">Documentação</a><button id="theme" class="sq" type="button" aria-label="Theme"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></div></div></header>
+<div class="docs">
+<aside class="docs-nav"><strong>Documentação</strong><nav><a href="/docs/pt-BR/visao-geral.html">Visão geral</a><a href="/docs/pt-BR/organizacao-do-projeto.html">Organização do projeto</a><a href="/docs/pt-BR/modelo-de-dados.html">Modelo de dados</a><a href="/docs/pt-BR/rede-e-downloads.html">Rede e downloads</a><a href="/docs/pt-BR/manifestos-mojang.html">Manifestos da Mojang</a><a href="/docs/pt-BR/java.html">Java e runtimes</a><a href="/docs/pt-BR/autenticacao.html">Autenticação Microsoft</a><a href="/docs/pt-BR/loaders-e-modpacks.html">Loaders e modpacks</a><a href="/docs/pt-BR/lancamento.html">Lançamento do jogo</a><a href="/docs/pt-BR/interface.html">Interface gráfica</a><a href="/docs/pt-BR/concorrencia.html">Concorrência e assíncrono</a><a href="/docs/pt-BR/atualizacao-e-distribuicao.html">Atualização e distribuição</a><a href="/docs/pt-BR/seguranca-e-conformidade.html">Segurança e conformidade</a><a href="/docs/pt-BR/testes-e-qualidade.html" aria-current="page">Testes e qualidade</a><a href="/docs/pt-BR/roteiro.html">Roteiro de construção</a><a href="/docs/pt-BR/glossario.html">Glossário</a></nav></aside>
+<article class="doc">
+<h1>Testes e qualidade</h1>
+<p class="lead">A separação entre núcleo e interface existe em boa parte para permitir testar. Quase tudo que importa em um launcher pode ser verificado sem abrir uma janela e sem internet.</p>
+
+<h2>A pirâmide de testes</h2>
+<figure class="diagram"><svg viewBox="0 0 860 144" role="img" aria-label="Proporção recomendada de esforço de teste por nível."><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="dg-arrow"/></marker></defs><text class="dg-t" text-anchor="end"><tspan x="208" y="32.0">Unidade</tspan></text><rect class="dg-bar k0" x="220" y="14" width="580.0" height="26"/><text class="dg-t dg-small" text-anchor="start"><tspan x="808.0" y="32">70%</tspan></text><text class="dg-t" text-anchor="end"><tspan x="208" y="70.0">Integração</tspan></text><rect class="dg-bar k1" x="220" y="52" width="207.1" height="26"/><text class="dg-t dg-small" text-anchor="start"><tspan x="435.1" y="70">25%</tspan></text><text class="dg-t" text-anchor="end"><tspan x="208" y="108.0">Ponta a ponta</tspan></text><rect class="dg-bar k2" x="220" y="90" width="41.4" height="26"/><text class="dg-t dg-small" text-anchor="start"><tspan x="269.4" y="108">5%</tspan></text></svg><figcaption>Proporção recomendada de esforço de teste por nível.</figcaption></figure>
+<ul>
+<li><strong>Testes de unidade</strong> (muitos, rápidos): funções puras como avaliação de regras de bibliotecas, substituição de marcadores, comparação de versões, leitura de formatos. Ficam ao lado do código.</li>
+<li><strong>Testes de integração</strong> (alguns): fluxos completos contra um servidor falso local e uma pasta temporária, como “instalar uma versão e verificar os arquivos”.</li>
+<li><strong>Testes ponta a ponta</strong> (poucos, manuais ou semiautomáticos): iniciar o jogo de verdade em uma máquina limpa, antes de cada release.</li>
+</ul>
+
+<h2>Amostras reais como base</h2>
+<p>O que mais quebra um launcher é o JSON do mundo real. Guarde, no repositório, amostras de manifestos de versões de épocas diferentes (formato antigo de argumentos, formato novo, nativos antigos, nativos modernos, loader com herança) e escreva testes que as resolvem e conferem o resultado. Cada bug de compatibilidade encontrado vira uma amostra nova e um teste novo.</p>
+
+<h2>Isolando o mundo externo</h2>
+<table>
+<tr><th>Dependência</th><th>Como isolar no teste</th></tr>
+<tr><td>Rede</td><td>Servidor HTTP local de teste, devolvendo arquivos e erros programados (inclusive hash errado e queda no meio).</td></tr>
+<tr><td>Disco</td><td>Pasta temporária única por teste, apagada ao final.</td></tr>
+<tr><td>Relógio</td><td>Tempo injetado como parâmetro, para testar expiração de tokens.</td></tr>
+<tr><td>Sistema operacional</td><td>Tipo de sistema como valor passado à função, para testar as regras de Linux e de Windows em qualquer máquina.</td></tr>
+<tr><td>Serviços de autenticação</td><td>Respostas gravadas e servidor falso; nunca credenciais reais em testes automáticos.</td></tr>
+</table>
+
+<h2>Casos que devem ter teste</h2>
+<ul>
+<li>Download interrompido no meio e retomado.</li>
+<li>Hash incorreto recusado e arquivo temporário removido.</li>
+<li>ZIP com caminho malicioso rejeitado.</li>
+<li>Arquivo de configuração antigo migrado para o formato atual.</li>
+<li>Token expirado renovado; renovação que falha pedindo novo login.</li>
+<li>Conta sem o jogo recusada e nada salvo.</li>
+<li>Duas operações simultâneas na mesma instância: a segunda é recusada.</li>
+<li>Todas as chaves de tradução presentes em todos os idiomas.</li>
+</ul>
+
+<h2>Verificações automáticas em toda mudança</h2>
+<ol>
+<li>Formatação padronizada.</li>
+<li>Análise estática com avisos tratados como erros.</li>
+<li>Testes em Linux e Windows.</li>
+<li>Verificação de dependências com vulnerabilidades conhecidas e de licenças.</li>
+</ol>
+
+<h2>Observabilidade</h2>
+<p>Use logs estruturados com níveis. Registre decisões (“escolhi o Java 21 porque a versão exige”), não apenas erros: isso é o que permite entender um relato de problema. Salve logs em arquivos com rotação para não crescerem sem limite, e garanta que nunca contenham tokens.</p>
+
+<h2>Desempenho</h2>
+<p>Meça antes de otimizar. Os pontos que costumam pesar: tempo de abertura (carregue tudo que for caro de forma preguiçosa), instalação com milhares de arquivos pequenos (reuse conexões, limite concorrência), e uso de memória ao calcular hash (processe em blocos, nunca leia o arquivo inteiro de uma vez).</p>
+
+<nav class="pager"><a class="prev" href="/docs/pt-BR/seguranca-e-conformidade.html"><small>Anterior</small>Segurança e conformidade</a><a class="next" href="/docs/pt-BR/roteiro.html"><small>Próxima</small>Roteiro de construção</a></nav>
+<p class="disclaimer">Birb Launcher é um projeto independente. Não é um produto oficial do Minecraft e não é aprovado nem associado à Mojang ou à Microsoft.</p>
+</article>
+</div>
+<script src="/docs.js"></script>
+</body>
+</html>

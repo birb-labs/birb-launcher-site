@@ -1,0 +1,35 @@
+<!--title: Concorrência e assíncrono | Runtime, tarefas, canais, cancelamento e como evitar bloqueios.-->
+<p class="lead">Um launcher passa quase todo o tempo esperando: rede, disco, o processo do jogo. O modelo assíncrono é ideal para isso, desde que se respeitem algumas regras simples.</p>
+
+<h2>Assíncrono, threads e bloqueio</h2>
+<p>Uma tarefa assíncrona cede o controle quando precisa esperar, deixando que milhares de outras avancem em poucas threads do sistema. O perigo é uma tarefa que <strong>bloqueia</strong> a thread: um cálculo longo, uma leitura síncrona grande ou uma espera comum. Enquanto bloqueia, todas as outras tarefas que dividem aquela thread param.</p>
+{{diagram:bloqueio}}
+<table>
+<tr><th>Tipo de trabalho</th><th>Onde executar</th></tr>
+<tr><td>Rede, esperas, temporizadores</td><td>Tarefas assíncronas normais</td></tr>
+<tr><td>Cálculo de hash de arquivos grandes, extração de ZIP</td><td>Pool de trabalho bloqueante, separado</td></tr>
+<tr><td>Leitura e escrita de arquivos pequenos</td><td>API assíncrona de arquivos ou pool bloqueante</td></tr>
+<tr><td>Desenho da janela</td><td>Thread da interface, sem espera</td></tr>
+</table>
+
+<h2>Um runtime, vários donos</h2>
+<p>Crie o runtime uma vez na inicialização e guarde um identificador dele no estado da aplicação. Qualquer ação da interface usa esse identificador para disparar tarefas. Nunca crie um runtime por operação: é caro e perde o compartilhamento de recursos.</p>
+
+<h2>Canais para comunicar</h2>
+<p>Prefira passar mensagens a compartilhar variáveis. Os padrões úteis são:</p>
+<ul>
+<li><strong>Muitos produtores, um consumidor</strong>: eventos de progresso indo para a interface.</li>
+<li><strong>Um para muitos</strong>: um sinal de cancelamento visto por todos os trabalhadores de uma instalação.</li>
+<li><strong>Resposta única</strong>: um pedido que devolve exatamente um resultado.</li>
+</ul>
+<p>Quando for inevitável compartilhar estado (por exemplo, a lista de contas), proteja-o com uma trava de curta duração e <strong>nunca segure a trava através de uma espera assíncrona</strong>. Copie o que precisa, solte a trava e só depois espere.</p>
+
+<h2>Cancelamento cooperativo</h2>
+<p>Cada operação longa recebe um sinal de cancelamento. As tarefas o verificam entre etapas e, ao vê-lo, limpam seus arquivos temporários e terminam. Cancelar um grupo de downloads significa sinalizar uma vez e aguardar todas as tarefas devolverem controle. Não interrompa tarefas de forma abrupta no meio de uma escrita.</p>
+{{diagram:cancelar}}
+
+<h2>Erros em tarefas</h2>
+<p>Uma tarefa que falha sem ninguém ver é pior do que um erro visível. Toda tarefa lançada deve terminar enviando um resultado (sucesso ou erro) para quem a pediu. Um pânico dentro de uma tarefa não deve derrubar o programa: capture o fim anormal e converta em um evento de erro para a interface.</p>
+
+<h2>Ordem e estado consistente</h2>
+<p>Duas operações na mesma instância não devem rodar juntas (instalar e jogar, por exemplo). Mantenha um registro de “instâncias ocupadas”: a interface desabilita as ações enquanto houver tarefa ativa e o núcleo recusa pedidos conflitantes, pois proteger só na interface não basta.</p>

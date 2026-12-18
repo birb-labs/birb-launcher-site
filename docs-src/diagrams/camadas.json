@@ -1,0 +1,6 @@
+{"type":"layers","title":"As camadas do launcher, de cima para baixo. Cada camada só conhece as de baixo.","layers":[
+{"label":"Interface","items":["Páginas","Janelas e diálogos","Temas e idiomas"]},
+{"label":"Aplicação","items":["Estado da interface","Tarefas assíncronas","Eventos de progresso"]},
+{"label":"Serviços do núcleo","items":["Instâncias","Autenticação","Instalação","Lançamento"]},
+{"label":"Infraestrutura","items":["Cliente HTTP","Armazenamento em disco","Processos","Hash e ZIP"]}
+]}

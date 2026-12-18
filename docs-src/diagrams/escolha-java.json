@@ -1,0 +1,8 @@
+{"type":"flow","title":"Como o launcher decide qual Java usar ao iniciar uma instância.","cw":205,"ch":105,"nodes":[
+{"id":"a","label":"Ler versão exigida no JSON","col":0,"row":0,"kind":"start"},
+{"id":"b","label":"Usuário escolheu um Java?","col":1,"row":0,"kind":"decision"},
+{"id":"c","label":"Usar o escolhido (avisar se incompatível)","col":1,"row":1},
+{"id":"d","label":"Já há runtime gerenciado compatível?","col":2,"row":0,"kind":"decision"},
+{"id":"e","label":"Baixar runtime","col":2,"row":1},
+{"id":"f","label":"Usar o runtime","col":3,"row":0,"kind":"start"}
+],"edges":[["a","b"],["b","c","sim"],["b","d","não"],["d","f","sim"],["d","e","não"],["e","f"]]}

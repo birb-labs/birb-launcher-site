@@ -1,0 +1,8 @@
+{"type":"flow","title":"Da etiqueta de versão até os arquivos publicados na release.","cw":205,"ch":100,"nodes":[
+{"id":"a","label":"Criar etiqueta vX.Y.Z","col":0,"row":0,"kind":"start"},
+{"id":"b","label":"Etiqueta = versão do manifesto?","col":1,"row":0,"kind":"decision"},
+{"id":"c","label":"Compilar Linux e Windows","col":2,"row":0},
+{"id":"d","label":"Empacotar e calcular SHA-256","col":3,"row":0},
+{"id":"e","label":"Falhar e avisar","col":1,"row":1},
+{"id":"f","label":"Publicar release e notas","col":3,"row":1,"kind":"start"}
+],"edges":[["a","b"],["b","c","sim"],["b","e","não"],["c","d"],["d","f"]]}

@@ -1,0 +1,35 @@
+<!--title: Loaders e modpacks | Fabric, Quilt, Forge e NeoForge atrás de uma interface comum; importação de mrpack, packwiz e busca no Modrinth.-->
+<p class="lead">Um loader é uma camada que altera como o jogo carrega código. Para o launcher, ele se resume a uma coisa: um JSON de versão adicional que herda da versão base e traz bibliotecas e argumentos novos.</p>
+
+<h2>Uma interface, quatro implementações</h2>
+<p>Os loaders diferem muito por dentro, mas oferecem ao launcher as mesmas perguntas: quais versões do jogo suporto, quais versões do loader existem, e como instalo uma delas. Defina uma interface comum com essas três operações e uma implementação por loader. A interface e a instância passam a conversar apenas em termos de “loader e versão”.</p>
+{{diagram:loaders}}
+<table>
+<tr><th>Loader</th><th>Como se instala</th><th>Dificuldade</th></tr>
+<tr><td>Fabric</td><td>Serviço de metadados que devolve o JSON da versão pronto para o par jogo e loader.</td><td>Baixa</td></tr>
+<tr><td>Quilt</td><td>Mesma ideia do Fabric, com serviço próprio.</td><td>Baixa</td></tr>
+<tr><td>NeoForge</td><td>Instalador que gera o JSON e processa arquivos; os artefatos ficam em repositório Maven.</td><td>Média</td></tr>
+<tr><td>Forge</td><td>Instalador com etapas de processamento (processadores) que geram arquivos modificados do jogo.</td><td>Alta</td></tr>
+</table>
+<p>Comece por Fabric: é o mais simples e valida toda a cadeia de herança. Deixe Forge por último, pois exige executar o instalador oficial em modo sem interface ou reproduzir seus processadores, o que muda entre versões.</p>
+
+<h2>Fluxo de instalação de um loader</h2>
+{{diagram:instalar-loader}}
+
+<h2>Modpacks</h2>
+<p>Um modpack é uma receita: versão do jogo, loader, lista de mods e, às vezes, arquivos de configuração. Há dois formatos que valem o suporte:</p>
+<ul>
+<li><strong>mrpack (Modrinth).</strong> Um ZIP com um índice que lista cada arquivo, seu destino, hashes, endereços de download permitidos e se o arquivo é necessário no cliente ou no servidor. Pode incluir uma pasta de sobreposição com arquivos que vão direto para a instância.</li>
+<li><strong>packwiz.</strong> Um formato aberto baseado em arquivos de texto em um repositório ou site: um índice e um pequeno arquivo por mod. Permite atualizar um pack só publicando novos arquivos, sem reenviar um ZIP.</li>
+</ul>
+<p>Em ambos os casos, o launcher segue as mesmas regras de integridade: cada arquivo tem hash, só é aceito de origens permitidas e é gravado no destino somente se conferir. Rejeite caminhos de destino que escapem da pasta da instância.</p>
+{{diagram:importar-pack}}
+
+<h2>Busca e instalação a partir do Modrinth</h2>
+<p>A API pública do Modrinth permite pesquisar projetos com filtros (loader, versão do jogo, categoria), listar versões de um projeto e obter os arquivos com hash. O fluxo de “instalar um mod” é: escolher a versão compatível com a instância, listar as dependências obrigatórias, baixar tudo e registrar o que foi instalado. Sempre identifique o launcher no cabeçalho de User-Agent, respeite os limites de requisições e use o cache.</p>
+
+<h2>Gerenciamento de conteúdo</h2>
+<p>Mantenha, por instância, um registro dos mods instalados com origem, versão e hash. É isso que permite verificar atualizações, detectar mods incompatíveis e desinstalar sem deixar sobras. Trate mods colocados manualmente na pasta como “desconhecidos” e mostre-os na lista sem tentar gerenciá-los.</p>
+
+<h2>Atualizar um modpack já instalado</h2>
+<p>A atualização compara a lista antiga com a nova e aplica só a diferença: arquivos removidos são apagados, novos são baixados, alterados são substituídos. Arquivos de configuração que o usuário modificou não devem ser sobrescritos sem aviso. Antes de aplicar, ofereça criar uma cópia de segurança da instância.</p>
